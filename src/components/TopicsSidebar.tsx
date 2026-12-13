@@ -147,26 +147,26 @@ export function TopicsSidebar({
               onSelectSubtopic(branchName, node.name);
             }
           }}
-          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-left text-xs transition-colors ${
+          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors ${
             isSubtopicActive
               ? "bg-teal-500/15 font-medium text-teal-300"
               : hasChildren
-              ? "font-medium text-zinc-300 hover:bg-zinc-800/70 hover:text-zinc-100"
-              : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
+              ? "font-medium text-[#D1CEC7] hover:bg-[#232630] hover:text-[#F3F1EC]"
+              : "text-[#9CA3AF] hover:bg-[#232630]/70 hover:text-[#F3F1EC]"
           }`}
           style={{ paddingLeft: `${depth * 10 + 8}px` }}
         >
           <span className="flex min-w-0 items-center gap-1.5">
             {hasChildren ? (
               isExpanded ? (
-                <ChevronDown className="h-3 w-3 shrink-0 text-zinc-400" />
+                <ChevronDown className="h-3 w-3 shrink-0 text-[#9CA3AF]" />
               ) : (
-                <ChevronLeft className="h-3 w-3 shrink-0 rotate-180 text-zinc-500" />
+                <ChevronLeft className="h-3 w-3 shrink-0 rotate-180 text-[#6B7280]" />
               )
             ) : (
               <span
                 className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  isSubtopicActive ? "bg-teal-400" : "bg-zinc-700"
+                  isSubtopicActive ? "bg-teal-400" : "bg-[#4B5063]"
                 }`}
               />
             )}
@@ -175,14 +175,14 @@ export function TopicsSidebar({
             </span>
           </span>
           {hasChildren && (
-            <span className="shrink-0 font-mono text-[10px] text-zinc-500">
+            <span className="shrink-0 font-mono text-[10px] text-[#6B7280]">
               {node.children.length}
             </span>
           )}
         </button>
 
         {hasChildren && isExpanded && (
-          <ul className="ml-3 border-l border-zinc-800 pl-1">
+          <ul className="ml-3 border-l border-[#262A34] pl-1">
             {node.children.map((child) =>
               renderNestedNode(child, branchName, nodeKey, depth + 1)
             )}
@@ -215,10 +215,10 @@ export function TopicsSidebar({
         key={branchKey}
         className={`overflow-hidden rounded-lg border transition-colors ${
           isActive
-            ? "border-teal-500/60 bg-zinc-900"
+            ? "border-teal-500/60 bg-[#20232C]"
             : isAnswered
-            ? "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700"
-            : "border-zinc-800/80 bg-[#09090B] hover:border-zinc-700"
+            ? "border-[#2A2E39] bg-[#1B1D24] hover:border-[#3A3F4E]"
+            : "border-[#242731] bg-[#15171C] hover:border-[#343846]"
         }`}
       >
         <div
@@ -247,16 +247,16 @@ export function TopicsSidebar({
             ) : isAnswered ? (
               <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
             ) : (
-              <span className="h-2 w-2 shrink-0 rounded-full border border-zinc-600" />
+              <span className="h-2 w-2 shrink-0 rounded-full border border-[#4B5063]" />
             )}
 
             <span
               className={`truncate text-xs font-medium sm:text-[13px] ${
-                isActive ? "text-zinc-100" : "text-zinc-300"
+                isActive ? "text-[#F3F1EC]" : "text-[#D1CEC7]"
               }`}
             >
               {question && (
-                <span className="ml-1 font-mono text-[11px] text-zinc-500">
+                <span className="ml-1 font-mono text-[11px] text-[#6B7280]">
                   {question.orderIndex}.
                 </span>
               )}
@@ -269,15 +269,15 @@ export function TopicsSidebar({
           <div className="flex shrink-0 items-center gap-1.5">
             {isSkipped && !isActive && (
               <span className="text-[10px] font-medium text-amber-400">
-                تخطي
+                متأجل
               </span>
             )}
-            <span className="font-mono text-[10px] text-zinc-500">
+            <span className="font-mono text-[10px] text-[#6B7280]">
               {totalSubPoints}
             </span>
             <ChevronDown
-              className={`h-3.5 w-3.5 text-zinc-500 transition-transform ${
-                isExpanded ? "rotate-180 text-zinc-300" : ""
+              className={`h-3.5 w-3.5 text-[#6B7280] transition-transform ${
+                isExpanded ? "rotate-180 text-[#D1CEC7]" : ""
               }`}
             />
           </div>
@@ -286,7 +286,7 @@ export function TopicsSidebar({
         {isExpanded && (
           <div
             dir="ltr"
-            className="border-t border-zinc-800/80 bg-[#09090B] px-2 py-1.5"
+            className="border-t border-[#262A34] bg-[#121317] px-2 py-1.5"
           >
             <ul className="space-y-0.5">
               {branch.children.map((child) =>
@@ -301,17 +301,14 @@ export function TopicsSidebar({
 
   return (
     <aside className="w-full shrink-0 lg:w-96">
-      <div className="sticky top-20 rounded-xl border border-zinc-800 bg-[#111114] p-4">
-        <div className="mb-3 flex items-center justify-between border-b border-zinc-800 pb-3">
+      <div className="sticky top-20 rounded-xl border border-[#262A34] bg-[#191B21] p-4">
+        <div className="mb-3 flex items-center justify-between border-b border-[#262A34] pb-3">
           <div>
-            <h2 className="text-sm font-semibold text-zinc-100">
-              قائمة المواضيع
+            <h2 className="text-sm font-bold text-[#F3F1EC]">
+              خريطة المواضيع
             </h2>
-            <p
-              dir="ltr"
-              className="text-right font-mono text-[11px] text-zinc-500"
-            >
-              {questions.length} Topics
+            <p className="text-[11px] text-[#9CA3AF]">
+              اضغط على أي موضوع أو نقطة للتمرين عليها
             </p>
           </div>
 
@@ -320,25 +317,25 @@ export function TopicsSidebar({
               type="button"
               onClick={() => setExpandedNodes({})}
               title="طيّ جميع القوائم"
-              className="rounded-md border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200"
+              className="rounded-md border border-[#2E323D] bg-[#1E2028] p-1.5 text-[#9CA3AF] transition-colors hover:border-[#3E4352] hover:text-[#F3F1EC]"
             >
               <ChevronsUp className="h-3.5 w-3.5" />
             </button>
-            <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 font-mono text-xs font-medium text-zinc-300">
+            <span className="rounded-md border border-[#2E323D] bg-[#1E2028] px-2 py-1 font-mono text-xs font-medium text-[#D1CEC7]">
               {totalAnswered}/{questions.length}
             </span>
           </div>
         </div>
 
-        {/* Segmented Filter Tabs */}
-        <div className="mb-3 grid grid-cols-3 gap-1 rounded-lg border border-zinc-800 bg-[#09090B] p-1 text-[11px] font-medium">
+        {/* Filter Tabs */}
+        <div className="mb-3 grid grid-cols-3 gap-1 rounded-lg border border-[#262A34] bg-[#121317] p-1 text-[11px] font-medium">
           <button
             type="button"
             onClick={() => setSectionFilter("all")}
             className={`rounded-md py-1.5 transition-colors ${
               sectionFilter === "all"
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-[#232630] text-[#F3F1EC]"
+                : "text-[#9CA3AF] hover:text-[#D1CEC7]"
             }`}
           >
             الكل ({questions.length})
@@ -348,8 +345,8 @@ export function TopicsSidebar({
             onClick={() => setSectionFilter("frontend")}
             className={`rounded-md py-1.5 transition-colors ${
               sectionFilter === "frontend"
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-[#232630] text-[#F3F1EC]"
+                : "text-[#9CA3AF] hover:text-[#D1CEC7]"
             }`}
           >
             فرونت ({frontendItems.length})
@@ -359,8 +356,8 @@ export function TopicsSidebar({
             onClick={() => setSectionFilter("backend")}
             className={`rounded-md py-1.5 transition-colors ${
               sectionFilter === "backend"
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-300"
+                ? "bg-[#232630] text-[#F3F1EC]"
+                : "text-[#9CA3AF] hover:text-[#D1CEC7]"
             }`}
           >
             باك ({backendItems.length})
@@ -369,36 +366,36 @@ export function TopicsSidebar({
 
         {/* Search Input */}
         <div className="relative mb-4">
-          <Search className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-[#6B7280]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث عن موضوع أو نقطة..."
-            className="w-full rounded-lg border border-zinc-800 bg-[#09090B] py-2 pr-8 pl-3 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none"
+            className="w-full rounded-lg border border-[#262A34] bg-[#121317] py-2 pr-8 pl-3 text-xs text-[#F3F1EC] placeholder:text-[#6B7280] focus:border-[#4B5063] focus:outline-none"
           />
         </div>
 
         <nav className="max-h-[60vh] space-y-5 overflow-y-auto pl-1">
-          {/* Frontend Section (13 Branches) */}
+          {/* Frontend Section */}
           {(sectionFilter === "all" || sectionFilter === "frontend") && (
             <div>
-              <div className="mb-2.5 flex items-center justify-between rounded-lg border border-zinc-800 border-r-2 border-r-sky-400 bg-zinc-900 px-3.5 py-3">
+              <div className="mb-2.5 flex items-center justify-between rounded-lg border border-[#2E323D] border-r-2 border-r-sky-400 bg-[#1E2028] px-3.5 py-3">
                 <div className="flex items-center gap-2.5">
                   <Monitor className="h-5 w-5 shrink-0 text-sky-400" />
                   <div>
-                    <div className="text-sm font-bold text-zinc-100 sm:text-[15px]">
+                    <div className="text-sm font-bold text-[#F3F1EC] sm:text-[15px]">
                       الفرونت إند
                     </div>
                     <div
                       dir="ltr"
-                      className="text-right font-mono text-[11px] text-zinc-400"
+                      className="text-right font-mono text-[11px] text-[#9CA3AF]"
                     >
                       JS, React &amp; Next.js
                     </div>
                   </div>
                 </div>
-                <span className="rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1 font-mono text-xs font-semibold text-zinc-200">
+                <span className="rounded-md border border-[#343846] bg-[#252833] px-2.5 py-1 font-mono text-xs font-semibold text-[#E5E2DC]">
                   {frontendAnswered}/{frontendItems.length}
                 </span>
               </div>
@@ -408,25 +405,25 @@ export function TopicsSidebar({
             </div>
           )}
 
-          {/* Backend Section (15 Branches) */}
+          {/* Backend Section */}
           {(sectionFilter === "all" || sectionFilter === "backend") && (
             <div>
-              <div className="mb-2.5 flex items-center justify-between rounded-lg border border-zinc-800 border-r-2 border-r-teal-400 bg-zinc-900 px-3.5 py-3">
+              <div className="mb-2.5 flex items-center justify-between rounded-lg border border-[#2E323D] border-r-2 border-r-teal-400 bg-[#1E2028] px-3.5 py-3">
                 <div className="flex items-center gap-2.5">
                   <Server className="h-5 w-5 shrink-0 text-teal-400" />
                   <div>
-                    <div className="text-sm font-bold text-zinc-100 sm:text-[15px]">
+                    <div className="text-sm font-bold text-[#F3F1EC] sm:text-[15px]">
                       الباك إند
                     </div>
                     <div
                       dir="ltr"
-                      className="text-right font-mono text-[11px] text-zinc-400"
+                      className="text-right font-mono text-[11px] text-[#9CA3AF]"
                     >
                       PHP &amp; Laravel
                     </div>
                   </div>
                 </div>
-                <span className="rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1 font-mono text-xs font-semibold text-zinc-200">
+                <span className="rounded-md border border-[#343846] bg-[#252833] px-2.5 py-1 font-mono text-xs font-semibold text-[#E5E2DC]">
                   {backendAnswered}/{backendItems.length}
                 </span>
               </div>

@@ -6,13 +6,13 @@
 }
 
 body {
-  background-color: #09090b;
-  color: #f4f4f5;
+  background-color: #121317;
+  color: #f3f1ec;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #27272a #09090b;
+  scrollbar-color: #2e323d #121317;
 }
 
 *::-webkit-scrollbar {
@@ -21,17 +21,17 @@ body {
 }
 
 *::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #121317;
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #27272a;
+  background-color: #2e323d;
   border-radius: 9999px;
 }
 
 @media print {
   body {
-    background: #09090b !important;
-    color: #f4f4f5 !important;
+    background: #121317 !important;
+    color: #f3f1ec !important;
   }
 }

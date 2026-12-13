@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Terminal, User } from "lucide-react";
+import { Clock, Coffee, User } from "lucide-react";
 
 interface TopHeaderProps {
   title: string;
@@ -20,6 +20,15 @@ function formatTimer(totalSeconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
+function getEncouragement(answered: number, total: number): string {
+  if (answered === 0) return "ابدأ براحتك — ركّز في الفكرة قبل الكود";
+  if (answered < Math.ceil(total / 3))
+    return `بداية كويسة — خلصت ${answered} من ${total}`;
+  if (answered < total)
+    return `عاش، مكمل كويس — باقي ${total - answered} موضوع`;
+  return "ممتاز، غطيت كل المواضيع!";
+}
+
 export function TopHeader({
   title,
   remainingSeconds,
@@ -35,19 +44,21 @@ export function TopHeader({
     totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-800 bg-[#09090B]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[#262A34] bg-[#16181E]/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         {/* Right Side (Start in RTL) */}
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-teal-400">
-            <Terminal className="h-4 w-4" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#2E323D] bg-[#1E2028] text-amber-400">
+            <Coffee className="h-4.5 w-4.5" />
           </div>
           <div>
-            <h1 className="text-sm font-semibold text-zinc-100 sm:text-base">
+            <h1 className="text-sm font-bold text-[#F3F1EC] sm:text-base">
               {title}
             </h1>
-            <p className="text-xs text-zinc-500">
-              تقييم تقني شامل — Frontend &amp; Backend
+            <p className="text-xs text-[#9CA3AF]">
+              {isCompleted
+                ? "خلصت الجلسة — دي خلاصة تقييمك"
+                : getEncouragement(answeredCount, totalQuestions)}
             </p>
           </div>
         </div>
@@ -59,9 +70,9 @@ export function TopHeader({
               type="button"
               disabled={isSubmitting}
               onClick={onFinishEarly}
-              className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg border border-[#343846] bg-[#1E2028] px-3.5 py-1.5 text-xs font-medium text-[#E5E2DC] transition-colors hover:border-[#4B5063] hover:bg-[#252833] disabled:opacity-50"
             >
-              إنهاء التقييم
+              إنهاء وعرض النتيجة
             </button>
           )}
 
@@ -69,47 +80,48 @@ export function TopHeader({
             <div
               className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium ${
                 isLowTime
-                  ? "border-red-500/40 bg-red-950/30 text-red-300"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-300"
+                  ? "border-red-500/40 bg-red-950/30 text-red-200"
+                  : "border-[#2E323D] bg-[#1A1C23] text-[#D1CEC7]"
               }`}
             >
               <Clock
                 className={`h-3.5 w-3.5 ${
-                  isLowTime ? "text-red-400" : "text-teal-400"
+                  isLowTime ? "text-red-400" : "text-amber-400"
                 }`}
               />
               <span
                 dir="ltr"
                 className={`font-mono font-semibold ${
-                  isLowTime ? "text-red-300" : "text-zinc-100"
+                  isLowTime ? "text-red-200" : "text-[#F3F1EC]"
                 }`}
               >
                 {formatTimer(remainingSeconds)}
               </span>
               {totalQuestions > 0 && (
                 <>
-                  <span className="text-zinc-700">|</span>
-                  <span className="text-zinc-400">
-                    <span className="font-semibold text-zinc-100">
+                  <span className="text-[#3E4352]">•</span>
+                  <span className="text-[#9CA3AF]">
+                    سؤال{" "}
+                    <span className="font-semibold text-[#F3F1EC]">
                       {currentIndex + 1}
-                    </span>
-                    <span> / {totalQuestions}</span>
+                    </span>{" "}
+                    من {totalQuestions}
                   </span>
                 </>
               )}
             </div>
           )}
 
-          <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300">
-            <User className="h-3.5 w-3.5 text-zinc-400" />
-            <span className="hidden sm:inline">مرشح تقييم</span>
+          <div className="flex items-center gap-2 rounded-lg border border-[#2E323D] bg-[#1A1C23] px-3 py-1.5 text-xs text-[#D1CEC7]">
+            <User className="h-3.5 w-3.5 text-[#9CA3AF]" />
+            <span className="hidden sm:inline">أهلاً يا هندسة</span>
           </div>
         </div>
       </div>
 
-      {/* Minimal 2px Progress Line */}
+      {/* Warm Progress Hairline */}
       {!isCompleted && totalQuestions > 0 && (
-        <div className="h-[2px] w-full bg-zinc-900">
+        <div className="h-[2px] w-full bg-[#1E2028]">
           <div
             className="h-full bg-teal-500 transition-all duration-300"
             style={{ width: `${progressPct}%` }}

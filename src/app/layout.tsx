@@ -31,7 +31,7 @@ export default function RootLayout({
       dir="rtl"
       className={`${ibmPlexArabic.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full bg-[#09090B] text-zinc-100 font-sans selection:bg-teal-500/30 selection:text-teal-200">
+      <body className="min-h-full bg-[#121317] text-[#F3F1EC] font-sans selection:bg-amber-500/25 selection:text-amber-100">
         {children}
       </body>
     </html>
