@@ -1,0 +1,1649 @@
+{
+  "trackId": "fullstack-react-nextjs-laravel",
+  "trackTitle": "اختبار تقني: Full-Stack Developer (React, Next.js & Laravel)",
+  "durationMinutes": 45,
+  "topics": [
+    {
+      "topicId": "state-vs-props",
+      "orderIndex": 1,
+      "topicTitle": "State vs Props",
+      "category": "React",
+      "questions": [
+        {
+          "id": "svp-1",
+          "topicId": "state-vs-props",
+          "topicTitle": "State vs Props",
+          "difficulty": "mid",
+          "selectPrompt": "اختر الإجابة الأدق التي تصف الفرق الأساسي بين State و Props في React:",
+          "options": [
+            {
+              "id": "a",
+              "text": "الـ Props بيانات يمررها الـ Parent وتكون للقراءة فقط (Immutable) داخل الـ Child، بينما الـ State بيانات داخلية يديرها الـ Component نفسه وتسبب Re-render عند تحديثها.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "الـ State يتم تمريره من الـ Parent للـ Child لتعديل البيانات، بينما الـ Props تُستخدم فقط في الـ Class Components.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "كلاهما قابل للتعديل المباشر داخل أي Component بدون استخدام setState أو useState.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "الـ Props لا تسبب Re-render للـ Child Component عند تغيّر قيمتها من الـ Parent.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح بالتفصيل الفرق بين State و Props، واكتب مثال كود يوضح متى نرفع الـ State للأعلى (Lifting State Up) لتجنب تضارب البيانات:",
+          "codeStarter": "// اكتب مثال React يوضح Parent يمرر props ويدير state مشترك\nfunction Parent() {\n  // ...\n}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "immutable",
+            "parent",
+            "re-render",
+            "useState",
+            "lifting",
+            "تغيير",
+            "ثابت",
+            "أب",
+            "ابن",
+            "setState"
+          ],
+          "idealAnswer": "الـ Props هي مدخلات للقراءة فقط (Read-only / Immutable) تأتي من الـ Parent ولا يجوز تعديلها داخل الـ Child، وتغيّرها من الأب يسبب Re-render للابن. أما الـ State فهي حالة محلية داخلية (Mutable via setter) يتحكم فيها الـ Component نفسه. نستخدم Lifting State Up عندما يحتاج أكثر من Child لمشاركة نفس البيانات أو مزامنتها فنرفع الـ State لأقرب Parent مشترك."
+        },
+        {
+          "id": "svp-2",
+          "topicId": "state-vs-props",
+          "topicTitle": "State vs Props",
+          "difficulty": "senior",
+          "selectPrompt": "في سيناريو إنتاجي، قمت بنسخ قيمة prop اسمها `initialValue` إلى `useState(initialValue)` داخل Child Component، ثم تغيرت قيمة `initialValue` في الـ Parent. ماذا يحدث؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "لن تتحدث قيمة الـ State الداخلية تلقائيًا بعد أول Mount، لأن useState يقرأ القيمة الابتدائية مرة واحدة فقط إلا إذا استخدمنا key مختلف أو derived state.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "تتحدث الـ State الداخلية تلقائيًا مع كل Render جديد من الـ Parent.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "يرمي React خطأ Runtime لأن نسخ الـ Props إلى State ممنوع في Strict Mode.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "يتم تدمير الـ Component وإعادة بنائه تلقائيًا بمجرد تغير الـ Prop.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح مشكلة Derived State / Stale Prop in State، وكيف تحلها بالطريقة الصحيحة (Controlled Component أو key prop) بدل استخدام useEffect بشكل خاطئ:",
+          "codeStarter": "function UserEditor({ user }: { user: { id: string; name: string } }) {\n  const [name, setName] = useState(user.name);\n  // لماذا قد يفشل هذا الكود عند تغيير user؟ وكيف تصلحه؟\n}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "key",
+            "mount",
+            "controlled",
+            "derived",
+            "useEffect",
+            "stale",
+            "reset",
+            "مفتاح",
+            "إعادة"
+          ],
+          "idealAnswer": "useState(user.name) يأخذ القيمة الابتدائية عند أول Mount فقط. إذا تغير user.id بدون Unmount سيظل name محتفظًا بالقيمة القديمة. الحل الأمثل (وفق توثيق React الرسمي) هو تمرير `key={user.id}` للـ UserEditor لإعادة تهيئة الـ State نظيفًا، أو تحويله لـ Controlled Component يقرأ القيمة مباشرة من props أو يحسبها أثناء الـ render بدون useEffect زائد."
+        },
+        {
+          "id": "svp-3",
+          "topicId": "state-vs-props",
+          "topicTitle": "State vs Props",
+          "difficulty": "senior",
+          "selectPrompt": "ما هو الخطأ الشائع الذي يحدث عند تمرير Object أو Callback جديد كـ Prop في كل Render لـ Child مغلّف بـ `React.memo`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "تُنشأ مراجع (References) جديدة في كل Render، فتفشل المقارنة السطحية (Shallow Comparison) في React.memo ويعاد رسم الـ Child دون داعٍ.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "يقوم React.memo بمقارنة عميقة (Deep Comparison) تلقائيًا ويتجاهل المرجع الجديد.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "يتحول الـ Prop تلقائيًا إلى State داخل الـ Child.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "يمنع React.memo تمرير الدوال كـ Props تمامًا.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب كود يوضح كيف تمنع إعادة الرسم غير الضرورية للـ Child عند تمرير State و Callback كـ Props باستخدام useCallback / useMemo أو تقسيم الحالة:",
+          "codeStarter": "const HeavyList = React.memo(({ items, onSelect }) => {\n  // ...\n});\n\nfunction Dashboard() {\n  // أصلح تمرير items و onSelect هنا\n}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "useCallback",
+            "useMemo",
+            "memo",
+            "shallow",
+            "reference",
+            "re-render",
+            "مرجع",
+            "مقارنة"
+          ],
+          "idealAnswer": "React.memo يستخدم Shallow Comparison لمقارنة الـ Props. إذا أنشأنا دالة `() => ...` أو كائن `{}` داخل الـ Parent في كل Render، فسيحصل الـ Child على مرجع جديد في الذاكرة ويعيد الرسم. نستخدم `useCallback` لتثبيت مرجع الدالة و`useMemo` لتثبيت مرجع الكائن/المصفوفة المشتقة، أو ننقل الـ State لأسفل لكي لا يعاد رسم الـ Parent أصلاً."
+        }
+      ]
+    },
+    {
+      "topicId": "virtual-dom",
+      "orderIndex": 2,
+      "topicTitle": "Virtual DOM",
+      "category": "React",
+      "questions": [
+        {
+          "id": "vdom-1",
+          "topicId": "virtual-dom",
+          "topicTitle": "Virtual DOM",
+          "difficulty": "mid",
+          "selectPrompt": "ما الدور الحقيقي للـ Virtual DOM وعملية الـ Reconciliation في React؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "تمثيل خفيف لشجرة الـ UI في الذاكرة، يقارن React بين نسخته السابقة والجديدة (Diffing) لتطبيق أقل عدد ممكن من التعديلات على الـ Real DOM.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "استبدال كامل لشجرة الـ Real DOM في المتصفح مع كل ضغطة زر لضمان الأمان.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "قاعدة بيانات مؤقتة في المتصفح لتخزين استجابات الـ API.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "أداة لتحويل كود PHP إلى HTML داخل المتصفح.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح كيف تعمل خوارزمية الـ Diffing في React، ولماذا استخدام `index` المصفوفة كـ `key` يسبب مشاكل في القوائم الديناميكية؟",
+          "codeStarter": "// لماذا هذا الكود خطر عند حذف أو إعادة ترتيب العناصر؟\n{todos.map((todo, index) => (\n  <TodoItem key={index} todo={todo} />\n))}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "diffing",
+            "reconciliation",
+            "key",
+            "index",
+            "identity",
+            "reorder",
+            "state",
+            "مفتاح",
+            "ترتيب"
+          ],
+          "idealAnswer": "الـ Virtual DOM هو تمثيل JS خفيف للـ DOM. عند تغير الحالة، ينشئ React شجرة جديدة ويقارنها بالقديمة عبر خوارزمية Diffing (O(n)) بافتراضين: اختلاف نوع العنصر يعني إعادة بناء الشجرة، ووجود `key` ثابت يحدد هوية العنصر عبر التحديثات. استخدام `index` كـ `key` عند الحذف أو الفرز يجعل React يربط الـ State القديم بالعنصر الخطأ لأن الـ index يتغير."
+        },
+        {
+          "id": "vdom-2",
+          "topicId": "virtual-dom",
+          "topicTitle": "Virtual DOM",
+          "difficulty": "senior",
+          "selectPrompt": "كيف حسّنت بنية React Fiber (بدءًا من React 16+) طريقة عمل الـ Virtual DOM والـ Rendering؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "قسّمت عملية الـ Reconciliation إلى وحدات عمل قابلة للتجزئة والمقاطعة (Incremental & Interruptible Rendering) حسب الأولوية.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "ألغت الحاجة إلى Virtual DOM نهائيًا واستبدلته بـ Shadow DOM.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "نقلت تنفيذ كل الـ Components إلى Web Workers تلقائيًا.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "جعلت كل تحديثات الـ State متزامنة وتمنع مقاطعة الـ Main Thread.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح الفرق بين Phase الـ Render (Reconciliation) و Phase الـ Commit في React Fiber، ومتى تستخدم `useTransition`؟",
+          "codeStarter": "const [isPending, startTransition] = useTransition();\n// متى نغلف تحديث الـ State داخل startTransition؟",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "fiber",
+            "render phase",
+            "commit phase",
+            "interruptible",
+            "useTransition",
+            "priority",
+            "أولوية",
+            "مقاطعة"
+          ],
+          "idealAnswer": "React Fiber حوّل الـ Reconciliation من Stack متزامن لا يُقاطع إلى Linked List من الـ Fibers. في Render Phase يحسب React التغييرات ويمكنه إيقافها أو تأجيلها للتحديثات منخفضة الأولوية (مثل `startTransition` لفلترة قائمة ضخمة دون تجميد الكتابة في حقل البحث). أما Commit Phase فهي متزامنة وتطبق التغييرات دفعة واحدة على الـ Real DOM."
+        },
+        {
+          "id": "vdom-3",
+          "topicId": "virtual-dom",
+          "topicTitle": "Virtual DOM",
+          "difficulty": "senior",
+          "selectPrompt": "إذا غيّرنا نوع العنصر الجذري في الـ JSX من `<div><Counter /></div>` إلى `<section><Counter /></section>` أثناء الـ Re-render، ماذا يفعل React؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "يهدم الشجرة القديمة بالكامل (Unmount لـ Counter وفقدان الـ State الخاص به) ويبني شجرة جديدة من الصفر.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "يغيّر اسم التاج فقط في الـ DOM ويحافظ على الـ State الخاص بـ Counter.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "يتجاهل التغيير لأن Counter لم تتغير الـ Props الخاصة به.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "يعيد تشغيل useEffect فقط دون المساس بالـ DOM.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح قاعدة تغيير نوع العنصر (Element Type Change) في الـ Diffing، واكتب مثالاً على خطأ تعريف Component داخل Component آخر وتأثيره على الـ Virtual DOM:",
+          "codeStarter": "function Parent() {\n  // لماذا تعريف Child هنا كارثة أداء و State؟\n  function Child() {\n    const [count, setCount] = useState(0);\n    return <button onClick={() => setCount(c => c + 1)}>{count}</button>;\n  }\n  return <Child />;\n}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "unmount",
+            "remount",
+            "reference",
+            "type",
+            "state",
+            "تدمير",
+            "مرجع",
+            "فقدان"
+          ],
+          "idealAnswer": "تعريف `Child` داخل `Parent` ينشئ دالة (Reference) جديدة في كل Render لـ `Parent`. يرى الـ Diffing أن نوع العنصر `Child` تغير عن الـ Render السابق، فيقوم بـ Unmount للنسخة القديمة (ويضيع الـ State تمامًا ويفقد الـ Input تركيزه) ثم Mount لنسخة جديدة. الحل: تعريف الـ Components دائمًا في الـ Top Level."
+        }
+      ]
+    },
+    {
+      "topicId": "use-effect",
+      "orderIndex": 3,
+      "topicTitle": "useEffect Hook",
+      "category": "React",
+      "questions": [
+        {
+          "id": "ue-1",
+          "topicId": "use-effect",
+          "topicTitle": "useEffect Hook",
+          "difficulty": "mid",
+          "selectPrompt": "ما هي وظيفة دالة التنظيف (Cleanup Function) التي نُرجعها من داخل `useEffect`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "تُنفذ قبل إعادة تشغيل الـ Effect في المرة التالية وعند إزالة الـ Component (Unmount) لمنع Memory Leaks وإلغاء الاشتراكات والـ Timers.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "تُنفذ مرة واحدة فقط قبل أول Render لتجهيز البيانات.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "تمنع الـ Component من إجراء Re-render نهائيًا.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "تُستخدم فقط لحذف البيانات من LocalStorage.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب مثال `useEffect` يجلب بيانات مستخدم عند تغير `userId` مع معالجة الـ Race Condition باستخدام `AbortController`:",
+          "codeStarter": "useEffect(() => {\n  // أضف AbortController هنا لمنع Race Condition عند سرعة تغيير userId\n}, [userId]);",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "AbortController",
+            "signal",
+            "abort",
+            "cleanup",
+            "race condition",
+            "unmount",
+            "ignore",
+            "إلغاء"
+          ],
+          "idealAnswer": "عند تغير `userId` بسرعة، قد يصل طلب قديم بعد طلب أحدث ويستبدل البيانات الصحيحة (Race Condition). ننشئ `const controller = new AbortController()` ونمرر `signal: controller.signal` لـ `fetch`، وفي دالة الـ cleanup نُرجع `() => controller.abort()` (مع تجاهل `AbortError` في catch) لإلغاء الطلب القديم فورًا."
+        },
+        {
+          "id": "ue-2",
+          "topicId": "use-effect",
+          "topicTitle": "useEffect Hook",
+          "difficulty": "senior",
+          "selectPrompt": "لماذا يُشغّل React 18/19 في وضع التطوير (Strict Mode) الـ `useEffect` مرتين (Mount -> Unmount -> Mount)؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "لاكتشاف الـ Effects التي تفتقر إلى Cleanup Function صحيحة والتأكد من أن الـ Component مرن عند إعادة الـ Mount.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "لأنه خطأ معروف في React لم يتم إصلاحه بعد.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "لتحسين سرعة تحميل الصفحة في بيئة الإنتاج (Production).",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لأن مصفوفة الاعتماديات الفارغة `[]` تعني التشغيل مرتين.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح متى يكون استخدام `useEffect` خطأً معماريًا (You Might Not Need an Effect) واكتب البديل الصحيح لحساب قيمة مشتقة أو التعامل مع حدث مستخدم:",
+          "codeStarter": "// مضاد نمط (Anti-pattern): أصلح هذا الكود بدون useEffect\nfunction Cart({ items }) {\n  const [total, setTotal] = useState(0);\n  useEffect(() => {\n    setTotal(items.reduce((s, i) => s + i.price, 0));\n  }, [items]);\n  return <div>{total}</div>;\n}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "derived",
+            "render",
+            "useMemo",
+            "redundant",
+            "re-render",
+            "مشتقة",
+            "زائد"
+          ],
+          "idealAnswer": "حساب `total` من `items` داخل `useEffect` يسبب Render إضافي غير ضروري (Stale render ثم Update). الصحيح هو حسابها مباشرة أثناء الـ Render: `const total = items.reduce(...)` (أو تغليفها بـ `useMemo` إذا كانت العملية مكلفة حسابيًا). كذلك أحداث المستخدم مثل إرسال فورم يجب أن تُنفذ في Event Handler وليس في `useEffect`."
+        },
+        {
+          "id": "ue-3",
+          "topicId": "use-effect",
+          "topicTitle": "useEffect Hook",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق الجوهري بين `useEffect` و `useLayoutEffect`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "useEffect يعمل بشكل غير متزامن بعد رسم المتصفح للشاشة (Paint)، بينما useLayoutEffect يعمل متزامنًا بعد تعديل الـ DOM وقبل الـ Paint.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "useLayoutEffect يعمل فقط في Server Components.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "useEffect يمنع المتصفح من رسم الصفحة حتى ينتهي.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لا يوجد فرق بينهما سوى في الاسم.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اذكر حالة استخدام عملية تتطلب `useLayoutEffect` بدلاً من `useEffect`، ولماذا يجب الحذر منه مع SSR في Next.js؟",
+          "codeStarter": "// مثال قياس أبعاد عنصر DOM قبل ظهوره للمستخدم\nuseLayoutEffect(() => {\n  // ...\n}, []);",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "paint",
+            "flicker",
+            "measure",
+            "getBoundingClientRect",
+            "ssr",
+            "hydration",
+            "وميض",
+            "قياس"
+          ],
+          "idealAnswer": "نستخدم `useLayoutEffect` عندما نحتاج قياس أبعاد أو موقع عنصر في الـ DOM (مثل `getBoundingClientRect` لضبط موقع Tooltip) وتعديل الـ State قبل أن يرسم المتصفح الإطار للمستخدم، لمنع الوميض البصري (Visual Flicker). يجب الحذر منه في SSR لأنه لا يعمل على السيرفر ويطلق تحذير React إذا استُخدم في كود يُنفذ أثناء الـ SSR بدون التحقق."
+        }
+      ]
+    },
+    {
+      "topicId": "server-vs-client",
+      "orderIndex": 4,
+      "topicTitle": "Server vs Client Components",
+      "category": "Next.js",
+      "questions": [
+        {
+          "id": "rsc-1",
+          "topicId": "server-vs-client",
+          "topicTitle": "Server vs Client Components",
+          "difficulty": "mid",
+          "selectPrompt": "في Next.js App Router، أي مما يلي يُعد قاعدة صحيحة حول Server Components و Client Components (`'use client'`)؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "جميع الـ Components تكون Server Components افتراضيًا، ولا نضيف `'use client'` إلا عندما نحتاج التفاعل (onClick, useState, useEffect) أو Browser APIs.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "لا يمكن للـ Client Component أن يستقبل Server Component كـ `children`.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "إضافة `'use client'` تعني أن الـ Component لن يُرسم على السيرفر إطلاقًا في الطلب الأول.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "الـ Server Components ترسل كامل الكود المصدري الخاص بها ضمن JavaScript Bundle للمتصفح.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح نمط Composition Pattern لتمرير Server Component داخل Client Component بدون تحويل الـ Server Component إلى Client:",
+          "codeStarter": "// ClientWrapper.tsx ('use client')\n// ServerDataList.tsx (Server Component)\n// كيف تدمجهما في page.tsx؟",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "children",
+            "composition",
+            "bundle",
+            "use client",
+            "boundary",
+            "props",
+            "تمرير",
+            "حجم"
+          ],
+          "idealAnswer": "إذا استوردنا `ServerComponent` مباشرة داخل ملف به `'use client'` فسيتحول إلى Client Component. الحل هو نمط Composition: نمرر الـ `ServerComponent` كـ `children` (أو prop) من Parent Server Component إلى الـ `ClientWrapper`، فيُنفذ على السيرفر ويُمرر ناتجه فقط دون إضافة كوده للـ Client JS Bundle."
+        },
+        {
+          "id": "rsc-2",
+          "topicId": "server-vs-client",
+          "topicTitle": "Server vs Client Components",
+          "difficulty": "senior",
+          "selectPrompt": "ما سبب حدوث خطأ Hydration Mismatch عند استخدام `new Date()` أو `window.innerWidth` مباشرة داخل Render الـ Client Component في Next.js؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "لأن Next.js ينفذ الـ Pre-render للـ Client Component على السيرفر أولاً، فإذا اختلف الـ HTML الناتج عن السيرفر عن أول Render في المتصفح يحدث Hydration Mismatch.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "لأن Client Components لا تدعم كائن Date في JavaScript.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "لأن Tailwind CSS يمنع استخدام window داخل الـ JSX.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لأن المتصفح يحذف الـ HTML القادم من السيرفر قبل الـ Hydration.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب الحل الهندسي النظيف لتجنب Hydration Mismatch عند عرض وقت محلي أو قراءة `localStorage` في Client Component:",
+          "codeStarter": "'use client';\nexport function LocalTimeBadge() {\n  // أصلح هذا الكود لتجنب Hydration Error\n  return <span>{new Date().toLocaleTimeString()}</span>;\n}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "useEffect",
+            "mounted",
+            "useState",
+            "ssr",
+            "hydration",
+            "mismatch",
+            "تطابق",
+            "سيرفر"
+          ],
+          "idealAnswer": "الـ Client Component يُرسم مبدئيًا على السيرفر (Pre-rendering) ثم يحدث له Hydration في المتصفح. لتجنب الاختلاف، نستخدم حالة `const [mounted, setMounted] = useState(false)` ونضبطها داخل `useEffect(() => setMounted(true), [])`، ثم نعرض القيمة المعتمدة على المتصفح فقط بعد `mounted === true` (أو نمرر الـ Timestamp من السيرفر)."
+        },
+        {
+          "id": "rsc-3",
+          "topicId": "server-vs-client",
+          "topicTitle": "Server vs Client Components",
+          "difficulty": "senior",
+          "selectPrompt": "كيف تحمي بيانات حساسة (مثل API Keys أو منطق قاعدة البيانات) من التسرب بالخطأ إلى الـ Client Bundle في Next.js App Router؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "استخدام حزمة `server-only` في الملفات الحساسة وعدم استخدام بادئة `NEXT_PUBLIC_` إلا للمتغيرات الآمنة للعرض العام.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "وضع كلمة `private` قبل اسم الدالة في TypeScript.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "تشفير ملف `.env` يدويًا قبل تشغيل `next build`.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "وضع الملفات داخل مجلد `public/`.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح متى يُفضل نقل `'use client'` لأصغر Leaf Component ممكن (Push Client Boundary Down) مع مثال عملي:",
+          "codeStarter": "// تخيل صفحة مقالة كاملة فيها زر Like تفاعلي فقط\n// كيف تصمم شجرة الـ Components؟",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "leaf",
+            "boundary",
+            "server-only",
+            "bundle",
+            "NEXT_PUBLIC",
+            "أصغر",
+            "حزمة"
+          ],
+          "idealAnswer": "نضع `'use client'` على زر الـ Like فقط (Leaf Component) ونبقي صفحة المقالة والمحتوى والمكتبات الثقيلة (مثل Markdown parser) كـ Server Components. هذا يقلل حجم الـ JS المرسل للمتصفح، يسرّع TTI، ويحمي مفاتيح الـ API. كما نضيف `import 'server-only'` في ملفات الـ DB/Secrets ليرمي الـ Build خطأ إذا استوردها Client Component بالخطأ."
+        }
+      ]
+    },
+    {
+      "topicId": "nextjs-rendering",
+      "orderIndex": 5,
+      "topicTitle": "Next.js Rendering (SSR / SSG / ISR)",
+      "category": "Next.js",
+      "questions": [
+        {
+          "id": "nxr-1",
+          "topicId": "nextjs-rendering",
+          "topicTitle": "Next.js Rendering (SSR / SSG / ISR)",
+          "difficulty": "mid",
+          "selectPrompt": "ما الفرق الأساسي بين `getStaticProps` (SSG) و `getServerSideProps` (SSR) أو مكافئاتها في Next.js؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "SSG يبني الصفحة وقت الـ Build (أو يعيد توليدها بالخلفية عبر ISR)، بينما SSR يبني الصفحة على السيرفر مع كل طلب (Request) قادم من المستخدم.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "SSG يعمل في المتصفح فقط وSSR يعمل في السيرفر فقط.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "getServerSideProps أسرع دائمًا من SSG لأنها لا تستخدم الكاش.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "SSG لا يدعم محركات البحث (SEO).",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح متى تختار SSG، ومتى تختار ISR، ومتى تكون مجبرًا على SSR في تطبيق تجارة إلكترونية (E-commerce)، مع توضيح كيفية عملها في App Router:",
+          "codeStarter": "// في App Router، كيف تتحكم في استراتيجية الـ Caching لكل fetch أو صفحة؟\n// اكتب مثالاً لـ ISR كل 60 ثانية ومثالاً لـ SSR ديناميكي",
+          "codeLanguage": "ts",
+          "seniorRubric": [
+            "revalidate",
+            "no-store",
+            "force-dynamic",
+            "build",
+            "request",
+            "isr",
+            "seo",
+            "تخزين مؤقت",
+            "طلب"
+          ],
+          "idealAnswer": "في E-commerce: صفحات التصنيفات والمقالات الثابتة تستخدم SSG (`force-cache`). صفحات المنتجات التي يتغير سعرها أو مخزونها دوريًا تستخدم ISR (`next: { revalidate: 60 }`) للحصول على سرعة الكاش مع تحديث دوري أو `revalidateTag`. أما سلة المشتريات ولوحة المستخدم المعتمدة على `cookies()` أو `headers()` فتستخدم SSR (`cache: 'no-store'` أو `export const dynamic = 'force-dynamic'`)."
+        },
+        {
+          "id": "nxr-2",
+          "topicId": "nextjs-rendering",
+          "topicTitle": "Next.js Rendering (SSR / SSG / ISR)",
+          "difficulty": "senior",
+          "selectPrompt": "في Next.js App Router، كيف تعمل ميزة On-Demand Revalidation عند تحديث منتج في لوحة التحكم دون انتظار انتهاء مدة الـ `revalidate`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "باستخدام `revalidateTag('products')` أو `revalidatePath('/products')` داخل Server Action أو Route Handler.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "بإعادة تشغيل خادم Node.js بالكامل في الإنتاج.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "بمسح `localStorage` لدى المستخدمين.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "بتمرير `window.location.reload()` في Server Component.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب مثال Route Handler أو Server Action يربط `fetch` بـ tag معين ثم يبطل الكاش فور تحديث البيانات:",
+          "codeStarter": "// 1. جلب البيانات مع Tag\n// 2. تحديث البيانات وإبطال الكاش بـ revalidateTag",
+          "codeLanguage": "ts",
+          "seniorRubric": [
+            "revalidateTag",
+            "revalidatePath",
+            "tags",
+            "Server Action",
+            "cache",
+            "إبطال",
+            "تحديث"
+          ],
+          "idealAnswer": "نربط طلب الجلب بوسم: `await fetch(url, { next: { tags: ['product-123'] } })`. وعند تعديل المنتج في Server Action أو Webhook من Laravel ننفذ `revalidateTag('product-123')` (أو `revalidatePath('/products/123')`)، فيقوم Next.js بإبطال الكاش فورًا وتحديث الصفحة بأحدث بيانات."
+        },
+        {
+          "id": "nxr-3",
+          "topicId": "nextjs-rendering",
+          "topicTitle": "Next.js Rendering (SSR / SSG / ISR)",
+          "difficulty": "senior",
+          "selectPrompt": "ما فائدة استخدام `<Suspense>` مع Streaming SSR في Next.js App Router؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "إرسال الهيكل الأساسي والبيانات السريعة للمستخدم فورًا، وبث الأجزاء البطيئة (مثل التوصيات أو التحليلات) تدريجيًا فور جاهزيتها دون حجب الصفحة.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "إيقاف السيرفر تمامًا حتى تنتهي جميع استعلامات قاعدة البيانات.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "تحويل الصفحة إلى SPA بدون SSR.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "ضغط الصور تلقائيًا قبل إرسالها.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب مثال صفحة App Router تستخدم `Suspense` لفصل جلب بيانات سريعة عن استعلام بطيء (وتجنب Sequential Waterfall):",
+          "codeStarter": "export default function ProductPage() {\n  // كيف تعرض تفاصيل المنتج فورًا بينما التقييمات (بطيئة) تظهر بـ Skeleton؟\n}",
+          "codeLanguage": "tsx",
+          "seniorRubric": [
+            "Suspense",
+            "fallback",
+            "streaming",
+            "waterfall",
+            "Promise.all",
+            "async",
+            "توازي",
+            "بث"
+          ],
+          "idealAnswer": "نضع المكون البطيء `<ReviewsSection />` (وهو async Server Component) داخل `<Suspense fallback={<ReviewsSkeleton />}>`. هكذا يرسل السيرفر بقية الصفحة وتفاصيل المنتج فورًا (تحسين TTFB و FCP)، وعندما ينتهي استعلام التقييمات يبث الـ HTML الخاص به في نفس الاتصال. وإذا كانت البيانات مطلوبة معًا نستخدم `Promise.all` لتجنب الـ Waterfall."
+        }
+      ]
+    },
+    {
+      "topicId": "laravel-mvc",
+      "orderIndex": 6,
+      "topicTitle": "Laravel MVC Architecture",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "lmvc-1",
+          "topicId": "laravel-mvc",
+          "topicTitle": "Laravel MVC Architecture",
+          "difficulty": "mid",
+          "selectPrompt": "في معمارية Laravel MVC، ما هي المسؤولية الدقيقة للـ Controller في التطبيقات الاحترافية (Thin Controllers)؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "استقبال الطلب (بعد التحقق عبر FormRequest)، تنسيق استدعاء الـ Service/Action، وإرجاع الاستجابة المناسبة (JSON Resource / View) دون حشو منطق الأعمال بداخله.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "كتابة استعلامات SQL المعقدة ومنطق إرسال الإيميلات وحساب الفواتير مباشرة داخل دوال الـ Controller.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "تعريف جداول قاعدة البيانات وإدارة الـ Migrations.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "استبدال الـ Model والوصول لقاعدة البيانات بدون Eloquent.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح دورة حياة الطلب في Laravel (Request Lifecycle) باختصار، وأين تضع الـ Validation ومنطق الأعمال (Business Logic)؟",
+          "codeStarter": "// أعد هيكلة هذا الـ Controller الضخم معماريًا\npublic function store(Request $request) {\n  // validation + DB transaction + email + response\n}",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "FormRequest",
+            "Service",
+            "Action",
+            "Resource",
+            "Lifecycle",
+            "Kernel",
+            "Middleware",
+            "Router",
+            "فصل"
+          ],
+          "idealAnswer": "يمر الطلب عبر `public/index.php` -> HTTP Kernel -> Global Middleware -> Router -> Route Middleware -> Controller -> Response. معماريًا نحافظ على Thin Controller: نضع الـ Validation في `FormRequest`، ومنطق الأعمال في `Service` أو `Action` class (يُحقن عبر Dependency Injection)، وتنسيق الـ JSON في `API Resource`."
+        },
+        {
+          "id": "lmvc-2",
+          "topicId": "laravel-mvc",
+          "topicTitle": "Laravel MVC Architecture",
+          "difficulty": "senior",
+          "selectPrompt": "كيف يستفيد Laravel من الـ Service Container والـ Dependency Injection في تسهيل الاختبارات (Testing) وفك الارتباط (Decoupling)؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "يقوم بحقن الـ Dependencies تلقائيًا (Auto-wiring) ويمكن ربط Interface بـ Implementation محدد، مما يسمح باستبدالها بـ Mock/Fake أثناء الاختبار.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "يجبر المطور على استخدام `new ClassName()` داخل كل دالة.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "يخزن ملفات الـ Blade في الذاكرة فقط.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "يمنع استخدام الـ Interfaces في PHP.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب مثالاً يوضح ربط `PaymentGatewayInterface` بـ `StripePaymentGateway` داخل `AppServiceProvider` وحقنها في Controller:",
+          "codeStarter": "// AppServiceProvider.php & OrderController.php\n",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "bind",
+            "singleton",
+            "Interface",
+            "AppServiceProvider",
+            "Container",
+            "inject",
+            "mock",
+            "حقن"
+          ],
+          "idealAnswer": "في `AppServiceProvider::register()` نربط الواجهة بالتنفيذ: `$this->app->bind(PaymentGatewayInterface::class, StripePaymentGateway::class);`. ثم في `__construct(private PaymentGatewayInterface $gateway)` داخل الـ Controller يحقن Laravel الكائن تلقائيًا، وفي الاختبارات نستخدم `$this->mock(PaymentGatewayInterface::class)` بسهولة."
+        },
+        {
+          "id": "lmvc-3",
+          "topicId": "laravel-mvc",
+          "topicTitle": "Laravel MVC Architecture",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `DB::transaction()` و استخدام `lockForUpdate()` عند خصم رصيد من محفظة مستخدم أو حجز مخزون؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "DB::transaction يضمن Atomicity (إما الكل أو لا شيء)، بينما lockForUpdate يضع Pessimistic Lock على الصف لمنع طلبين متزامنين من قراءة نفس الرصيد والخصم مرتين.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "DB::transaction يمنع الـ Race Condition وحده في كل قواعد البيانات بدون Locks.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "lockForUpdate يحذف الصف بعد قراءته.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لا يمكن استخدامهما معًا داخل نفس الدالة.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب دالة PHP/Laravel آمنة ضد الـ Race Condition لخصم مبلغ من رصيد محفظة مستخدم:",
+          "codeStarter": "public function debitWallet(string $userId, int $amount): void\n{\n    // اكتب الكود الآمن هنا\n}",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "transaction",
+            "lockForUpdate",
+            "race condition",
+            "atomic",
+            "decrement",
+            "balance",
+            "تزامن",
+            "قفل"
+          ],
+          "idealAnswer": "نغلف العملية بـ `DB::transaction(function () use ($userId, $amount) { ... })` وداخلها نجلب المحفظة بـ `Wallet::where('user_id', $userId)->lockForUpdate()->firstOrFail()`، ثم نتحقق من كفاية الرصيد ونخصم عبر `$wallet->decrement('balance', $amount)`. هذا يمنع الـ Double Spending عند الطلبات المتزامنة."
+        }
+      ]
+    },
+    {
+      "topicId": "eloquent-n-plus-one",
+      "orderIndex": 7,
+      "topicTitle": "Eloquent ORM & N+1",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "npo-1",
+          "topicId": "eloquent-n-plus-one",
+          "topicTitle": "Eloquent ORM & N+1",
+          "difficulty": "mid",
+          "selectPrompt": "ما هي مشكلة الـ N+1 Query في Eloquent ORM وكيف يتم حلها؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "تنفيذ 1 استعلام لجلب السجلات الرئيسية ثم N استعلامات إضافية داخل Loop لجلب العلاقة؛ وتُحل بـ Eager Loading باستخدام `with()`.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "تنفيذ استعلام واحد يعيد صفوفًا مكررة؛ وتُحل باستخدام `all()`.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "نقص في عدد الـ Migrations؛ وتُحل بـ `php artisan migrate:fresh`.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "خطأ في صيغة SQL يحدث عند استخدام `whereHas`.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "أمامك كود يعاني من مشكلة N+1 واستهلاك ذاكرة عالٍ. أصلحه مع تحديد الأعمدة المطلوبة فقط (Column Selection) واستخدام `chunk` أو `cursor` لو البيانات ضخمة:",
+          "codeStarter": "$posts = Post::all();\nforeach ($posts as $post) {\n    echo $post->author->name;\n}",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "with",
+            "eager loading",
+            "select",
+            "chunk",
+            "cursor",
+            "preventLazyLoading",
+            "استعلام",
+            "أعمدة"
+          ],
+          "idealAnswer": "نستبدل `Post::all()` بـ `Post::with('author:id,name')->select(['id', 'title', 'user_id'])->get();` (مهم تضمين المفتاح الأجنبي `user_id` و`id` لكي يربط Eloquent العلاقة). وللمعالجة الدفعية لآلاف السجلات نستخدم `chunkById()` أو `lazy()`. وفي التطوير نفعّل `Model::preventLazyLoading(!app()->isProduction())` لاكتشاف N+1 فورًا."
+        },
+        {
+          "id": "npo-2",
+          "topicId": "eloquent-n-plus-one",
+          "topicTitle": "Eloquent ORM & N+1",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق في الأداء بين `$user->posts()->count()` و `$user->posts->count()`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "الأولى تنفذ استعلام SQL `SELECT COUNT(*)` خفيف على قاعدة البيانات، بينما الثانية تجلب كل صفوف المنشورات للذاكرة كـ Collection ثم تعدها في PHP.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "الثانية أسرع دائمًا لأنها تستخدم الكاش.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "كلاهما ينفذ نفس الاستعلام بالضبط.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "الأولى ترجع Collection كاملة والثانية ترجع رقمًا فقط.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "كيف تجلب قائمة من 20 مستخدمًا مع عدد منشورات كل مستخدم في استعلامين فقط (أو استعلام واحد) بدون N+1؟ اكتب الكود:",
+          "codeStarter": "// اجلب المستخدمين مع عدد منشوراتهم المنشورة فقط\n",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "withCount",
+            "count",
+            "subquery",
+            "collection",
+            "memory",
+            "ذاكرة",
+            "استعلام"
+          ],
+          "idealAnswer": "نستخدم `withCount` الذي يضيف عمود `posts_count` عبر Subquery دون تحميل السجلات للذاكرة:\n`User::withCount(['posts' => fn ($q) => $q->where('is_published', true)])->paginate(20);`\nهكذا نتجنب N+1 واستهلاك الذاكرة."
+        },
+        {
+          "id": "npo-3",
+          "topicId": "eloquent-n-plus-one",
+          "topicTitle": "Eloquent ORM & N+1",
+          "difficulty": "senior",
+          "selectPrompt": "متى تسبب `with('comments')` مع `latest()->take(5)` مشكلة خفية داخل Eloquent Relation؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "تطبيق `limit(5)` داخل استعلام Eager Loading العادي يطبّق الحد على إجمالي نتائج كل الآباء معًا وليس 5 تعليقات لكل أب (إلا باستخدام `limit` المدعوم في Laravel 11+ أو نافذة SQL).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Eloquent لا يدعم `with` مع العلاقات من نوع HasMany.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "يتم حذف التعليقات الأقدم من قاعدة البيانات.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "يحدث خطأ Syntax في PHP تلقائيًا.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "كيف تمنع Lazy Loading غير المقصود في بيئة التطوير في Laravel، وما الفرق بين `with()` و `load()`؟",
+          "codeStarter": "// 1. أين تفعّل preventLazyLoading؟\n// 2. متى تستخدم $model->load() بدل Model::with()؟",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "preventLazyLoading",
+            "AppServiceProvider",
+            "load",
+            "with",
+            "already",
+            "eager",
+            "محمّل"
+          ],
+          "idealAnswer": "نفعّل `Model::preventLazyLoading(! app()->isProduction());` في `AppServiceProvider::boot()` ليرمي استثناءً عند أي Lazy Loading منسي. أما `with()` فتُستخدم قبل جلب النموذج (أثناء بناء الاستعلام)، بينما `load()` (أو `loadMissing()`) تُستخدم لتحميل العلاقة على نموذج أو Collection تم جلبه بالفعل (مثل في Route Model Binding)."
+        }
+      ]
+    },
+    {
+      "topicId": "eloquent-relationships",
+      "orderIndex": 8,
+      "topicTitle": "Eloquent Relationships",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "rel-1",
+          "topicId": "eloquent-relationships",
+          "topicTitle": "Eloquent Relationships",
+          "difficulty": "mid",
+          "selectPrompt": "في علاقة One-to-Many بين `User` و `Post`، أين يُوضع الـ Foreign Key (`user_id`) وأين نعرّف `belongsTo`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "الـ Foreign Key `user_id` يكون في جدول `posts`، ونعرّف `belongsTo(User::class)` في موديل `Post` و`hasMany(Post::class)` في موديل `User`.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "الـ Foreign Key `post_id` يكون في جدول `users`، ونعرّف `belongsTo` في `User`.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "ننشئ جدول Pivot إجباريًا في علاقات One-to-Many.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "نعرّف `hasMany` في كلا الموديلين.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب تعريف علاقة Many-to-Many (`User` و `Role`) مع عمود إضافي `assigned_at` في الجدول الوسيط، وكيف تجلبه عبر `withPivot`:",
+          "codeStarter": "class User extends Model {\n  public function roles() {\n    // ...\n  }\n}",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "belongsToMany",
+            "withPivot",
+            "withTimestamps",
+            "pivot",
+            "role_user",
+            "sync",
+            "وسيط"
+          ],
+          "idealAnswer": "نستخدم `belongsToMany(Role::class)->withPivot('assigned_at')->withTimestamps();` في موديل `User` (والعكس في `Role`). وللوصول للقيمة نقرأ `$role->pivot->assigned_at`. وللتحديث الآمن في الـ Pivot نستخدم `sync()` أو `syncWithoutDetaching()`."
+        },
+        {
+          "id": "rel-2",
+          "topicId": "eloquent-relationships",
+          "topicTitle": "Eloquent Relationships",
+          "difficulty": "senior",
+          "selectPrompt": "ما هي علاقة Polymorphic (مثل `morphMany`) ومتى تكون أنسب من الأعمدة المتعددة القابلة للـ Null؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "تسمح لموديل واحد (مثل `Comment` أو `Image`) بالانتماء لأكثر من موديل مختلف (`Post`, `Video`) عبر عمودي `commentable_id` و`commentable_type`.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "تسمح بربط جدول واحد بنفسه فقط.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "تُستخدم فقط مع قواعد بيانات NoSQL.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "تمنع استخدام الـ Indexes في MySQL.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب تعريف علاقة `morphMany` و `morphTo` لنظام تعليقات يدعم المقالات والفيديوهات، مع ذكر كيفية تحسين اسم النوع عبر `Relation::enforceMorphMap`:",
+          "codeStarter": "// Comment.php & Post.php\n",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "morphTo",
+            "morphMany",
+            "enforceMorphMap",
+            "morphs",
+            "commentable",
+            "index",
+            "نوع"
+          ],
+          "idealAnswer": "في `Comment`: `public function commentable() { return $this->morphTo(); }`. وفي `Post` و`Video`: `public function comments() { return $this->morphMany(Comment::class, 'commentable'); }`. وفي الـ Migration نستخدم `$table->morphs('commentable')` (تنشئ composite index). والأفضل استخدام `Relation::enforceMorphMap(['post' => Post::class, ...])` لعدم تخزين أسماء الـ Classes الكاملة في قاعدة البيانات."
+        },
+        {
+          "id": "rel-3",
+          "topicId": "eloquent-relationships",
+          "topicTitle": "Eloquent Relationships",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `whereHas('posts', ...)` و `with(['posts' => ...])` في Eloquent؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "`whereHas` تفلتر الآباء (Users) الذين لديهم منشورات تحقق الشرط، بينما `with` تجلب كل الآباء وتفلتر المنشورات المحمّلة معهم فقط.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "`with` تحذف الآباء الذين ليس لديهم منشورات.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "`whereHas` تحل مشكلة N+1 تلقائيًا دون الحاجة لـ `with`.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "كلاهما يؤديان نفس النتيجة تمامًا.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح متى قد يكون `whereHas` بطيئًا على الجداول الكبيرة، وما البديل الأسرع (مثل `whereRelation` أو `JOIN` أو `EXISTS` index)؟",
+          "codeStarter": "// فلترة المستخدمين الذين لديهم طلبات مدفوعة وجلب تلك الطلبات فقط\n",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "whereHas",
+            "withWhereHas",
+            "join",
+            "exists",
+            "index",
+            "فلترة",
+            "أداء"
+          ],
+          "idealAnswer": "`whereHas` يولد استعلام `EXISTS` لفلترة الجدول الأب، بينما `with` تجلب العلاقة. في Laravel الحديث يمكن دمجهم بأناقة عبر `User::withWhereHas('orders', fn($q) => $q->where('status', 'paid'))->get()`. على الجداول الضخمة، إذا كان `whereHas` بطيئًا نتحقق من وجود Index على الـ Foreign Key وعمود الفلترة أو نستخدم `join` صريح."
+        }
+      ]
+    },
+    {
+      "topicId": "middleware",
+      "orderIndex": 9,
+      "topicTitle": "Middleware & Authentication",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "mw-1",
+          "topicId": "middleware",
+          "topicTitle": "Middleware & Authentication",
+          "difficulty": "mid",
+          "selectPrompt": "كيف يعمل الـ Middleware Pipeline في Laravel؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "يعمل كطبقات متداخلة (Onion Pattern) تفحص الطلب قبل وصوله للـ Controller، ويمكنها أيضًا تعديل الـ Response بعد تنفيذ `$next($request)`.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "يعمل فقط بعد انتهاء الـ Controller وإرسال الـ Response للمستخدم.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "يستبدل الـ Routes ويمنع استخدام الـ Controllers.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "يعمل فقط في طلبات GET ولا يدعم POST.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب Middleware يتحقق من أن المستخدم يملك الدور المطلوب (Role) أو يضيف Header للأمان مثل `X-Request-Id` بعد تنفيذ الطلب:",
+          "codeStarter": "public function handle(Request $request, Closure $next, string $role): Response\n{\n    // ...\n}",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "$next($request)",
+            "abort",
+            "403",
+            "headers",
+            "before",
+            "after",
+            "صلاحية"
+          ],
+          "idealAnswer": "نتحقق قبل `$next($request)`: إذا لم يكن `$request->user()?->hasRole($role)` نرجع `abort(403, 'Unauthorized')` أو JSON 403. ثم ننفذ `$response = $next($request);`، وبعدها يمكننا تعديل الاستجابة مثلاً `$response->headers->set('X-Request-Id', (string) Str::uuid());` ثم `return $response;`."
+        },
+        {
+          "id": "mw-2",
+          "topicId": "middleware",
+          "topicTitle": "Middleware & Authentication",
+          "difficulty": "senior",
+          "selectPrompt": "في Laravel 11/12/13، أين يتم تسجيل الـ Global Middleware والـ Middleware Aliases بعد إزالة `app/Http/Kernel.php`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "في ملف `bootstrap/app.php` داخل دالة `withMiddleware(function (Middleware $middleware) { ... })`.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "في ملف `config/database.php`.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "في ملف `.env` كمتغيرات بيئة.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "في مجلد `public/index.php` يدويًا.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح ما هو Terminable Middleware (`terminate($request, $response)`) ومتى يُستخدم في الإنتاج؟",
+          "codeStarter": "// متى ننفذ منطقًا داخل terminate() بدل handle()؟\npublic function terminate(Request $request, Response $response): void\n{\n    // ...\n}",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "bootstrap/app.php",
+            "terminate",
+            "response",
+            "logging",
+            "analytics",
+            "سريع",
+            "بعد الإرسال"
+          ],
+          "idealAnswer": "في Laravel 11+ نسجل الـ Middleware في `bootstrap/app.php` عبر `$middleware->alias([...])` أو `$middleware->append(...)`. أما `terminate()` فيُستدعى بعد إرسال الـ Response فعليًا للمتصفح (في PHP-FPM عبر `fastcgi_finish_request`)، مما يجعله مثاليًا لتسجيل الـ Audit Logs أو إرسال Metrics دون تأخير زمن استجابة المستخدم."
+        },
+        {
+          "id": "mw-3",
+          "topicId": "middleware",
+          "topicTitle": "Middleware & Authentication",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين Middleware و Laravel Policies / Gates في التحكم بالصلاحيات (Authorization)؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "الـ Middleware يفحص الطلب على مستوى الـ Route/الدور العام، بينما Policies تفحص صلاحية المستخدم على نموذج محدد (Resource-level مثل: هل يملك هذا المنشور؟).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "Policies تُستخدم فقط للمصادقة (Authentication) والـ Middleware للـ Validation.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "الـ Middleware أبطأ من Policies لأنه يتصل بـ Redis دائمًا.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لا يمكن استخدام `can` middleware مع Policies.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب مثال Route أو Controller يجمع بين مصادقة `auth:sanctum` و Policy لمنع ثغرة IDOR (Insecure Direct Object Reference):",
+          "codeStarter": "// منع مستخدم من تعديل أو حذف طلب لا يخصه\n",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "Policy",
+            "authorize",
+            "can",
+            "IDOR",
+            "user_id",
+            "403",
+            "ملكية",
+            "صلاحية"
+          ],
+          "idealAnswer": "نحمي الـ Route بـ `middleware(['auth:sanctum', 'can:update,order'])` أو نستدعي `Gate::authorize('update', $order)` داخل الـ Controller، وفي `OrderPolicy::update(User $user, Order $order)` نتحقق `return $user->id === $order->user_id;`. هذا يمنع ثغرة IDOR حتى لو غيّر المهاجم رقم الـ ID في الرابط."
+        }
+      ]
+    },
+    {
+      "topicId": "migrations-indexing",
+      "orderIndex": 10,
+      "topicTitle": "Migrations, Seeders & Indexing",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "mig-1",
+          "topicId": "migrations-indexing",
+          "topicTitle": "Migrations, Seeders & Indexing",
+          "difficulty": "mid",
+          "selectPrompt": "لماذا يجب عدم تعديل ملف Migration قديم تم تشغيله بالفعل على بيئة الإنتاج (Production)، وما البديل الصحيح؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "لأن Laravel يسجل الملف في جدول `migrations` ولن يعيد تشغيله؛ البديل هو إنشاء Migration جديد للتعديل مثل `add_status_to_orders_table`.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "لأن تشغيل `migrate:fresh` في الإنتاج هو الطريقة الرسمية لتحديث الجداول.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "لأن ملفات Migration مشفرة بعد أول تشغيل.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لأن MySQL يمنع إضافة أعمدة جديدة بدون حذف الجدول.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اكتب Migration يضيف `Composite Index` على عمودي `(user_id, status)` في جدول `orders`، واشرح متى يفيد ترتيب الأعمدة في الـ Composite Index:",
+          "codeStarter": "Schema::table('orders', function (Blueprint $table) {\n    // أضف الـ Composite Index هنا\n});",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "index",
+            "leftmost",
+            "composite",
+            "user_id",
+            "status",
+            "selectivity",
+            "ترتيب",
+            "فهرس"
+          ],
+          "idealAnswer": "نضيف `$table->index(['user_id', 'status'], 'orders_user_status_idx');` (وللتراجع في `down()` نحذفه بـ `dropIndex`). ترتيب الأعمدة حرج حسب قاعدة Leftmost Prefix: فهرس `(user_id, status)` يسرّع البحث بـ `user_id` وحده أو `(user_id, status)` معًا، لكنه لا يسرّع البحث بـ `status` وحده. نضع العمود الأكثر تمييزًا أو الأكثر استخدامًا في شروط المساواة أولاً."
+        },
+        {
+          "id": "mig-2",
+          "topicId": "migrations-indexing",
+          "topicTitle": "Migrations, Seeders & Indexing",
+          "difficulty": "senior",
+          "selectPrompt": "ما سبب بطء استعلام `WHERE LOWER(email) = 'test@example.com'` حتى مع وجود Index على عمود `email`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "تطبيق دالة مثل `LOWER()` على العمود المفهرس يمنع قاعدة البيانات من استخدام الـ B-Tree Index (Non-SARGable Query) ويضطرها لعمل Full Table Scan.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "لأن `LOWER()` تحذف الـ Index تلقائيًا.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "لأن B-Tree Index لا يدعم النصوص إطلاقًا.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لأن Laravel يحوّل `LOWER` إلى استعلامين.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح كيف تصمم Seeders و Factories بحيث تكون Idempotent (لا تفشل أو تكرر البيانات لو اشتغلت أكثر من مرة) وتدعم بيئات الاختبار:",
+          "codeStarter": "// مثال Seeder آمن للتكرار (مثل أدوار النظام الثابتة)\n",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "firstOrCreate",
+            "updateOrCreate",
+            "upsert",
+            "idempotent",
+            "Factory",
+            "تكرار",
+            "آمن"
+          ],
+          "idealAnswer": "لجعل الـ Seeder آمناً عند إعادة التشغيل (Idempotent)، نستخدم `Role::firstOrCreate(['slug' => 'admin'], ['name' => 'Admin'])` أو `updateOrCreate` أو `upsert` للبيانات المرجعية الثابتة. ولبيانات الاختبار نستخدم `Model::factory()->count(50)->create()` داخل `DatabaseSeeder` فقط عند الحاجة وليس في الإنتاج."
+        },
+        {
+          "id": "mig-3",
+          "topicId": "migrations-indexing",
+          "topicTitle": "Migrations, Seeders & Indexing",
+          "difficulty": "senior",
+          "selectPrompt": "عند الحاجة لتسريع تصفح جدول ضخم (10 مليون صف) في API، لماذا يُفضل `cursorPaginate()` على `paginate()` التقليدي؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "لأن `OFFSET` في الصفحات المتأخرة يجبر قاعدة البيانات على قراءة وتجاهل ملايين الصفوف، بينما Cursor Pagination يستخدم Index بشرط `WHERE id > last_id` بثبات سرعة O(log N).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "لأن `cursorPaginate()` لا يستخدم SQL أصلاً.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "لأن `paginate()` لا يعمل مع الجداول التي تحتوي على Primary Key.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لأن `cursorPaginate()` يعرض رقم الصفحة الأخيرة دائمًا بدون استعلام.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اذكر 3 حالات تسبب تدهور أداء الـ Index أو فشل الـ Query في MySQL وكيف تكتشفها باستخدام `EXPLAIN`:",
+          "codeStarter": "-- مثال فحص استعلام بطيء في MySQL\nEXPLAIN SELECT * FROM orders WHERE user_id = 42 AND status = 'paid';",
+          "codeLanguage": "sql",
+          "seniorRubric": [
+            "EXPLAIN",
+            "type",
+            "ALL",
+            "rows",
+            "LIKE",
+            "wildcard",
+            "over-indexing",
+            "فحص",
+            "جدول"
+          ],
+          "idealAnswer": "1) البحث بـ `LIKE '%term%'` (Wildcard في البداية يكسر B-Tree). 2) استخدام دوال على العمود المفهرس مثل `YEAR(created_at) = 2026` بدل نطاق تاريخ `BETWEEN`. 3) الإفراط في الـ Indexes يبطئ عمليات `INSERT/UPDATE`. نكشف ذلك بـ `EXPLAIN` ونراقب عمود `type` (تجنب `ALL` أي Full Table Scan) و`key` المستخدم و`rows` المفحوصة."
+        }
+      ]
+    },
+    {
+      "topicId": "rest-apis-http",
+      "orderIndex": 11,
+      "topicTitle": "GET vs POST & REST APIs",
+      "category": "Backend & APIs",
+      "questions": [
+        {
+          "id": "rest-1",
+          "topicId": "rest-apis-http",
+          "topicTitle": "GET vs POST & REST APIs",
+          "difficulty": "mid",
+          "selectPrompt": "أي من الخصائص التالية تصف الفرق الدقيق بين `GET` و `POST` و `PUT` في معمارية REST؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "`GET` آمن وIdempotent وقابل للتخزين المؤقت، `POST` غير Idempotent ويُستخدم لإنشاء موارد جديدة، بينما `PUT` Idempotent لاستبدال مورد بالكامل.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "`GET` يُستخدم لتعديل البيانات إذا أرسلنا معه Body.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "`POST` أسرع من `GET` لأنه يشفر البيانات تلقائيًا بدون HTTPS.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "`PUT` و `POST` متطابقان تمامًا من حيث الـ Idempotency.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح معنى Idempotency في REST APIs، وكيف تصمم Endpoint دفع إلكتروني (`POST /api/payments`) بحيث لا يُخصم المبلغ مرتين لو أعاد الـ Client إرسال الطلب؟",
+          "codeStarter": "// فكّر في Idempotency-Key Header\nPOST /api/v1/payments\nIdempotency-Key: 550e8400-e29b-41d4-a716-446655440000",
+          "codeLanguage": "http",
+          "seniorRubric": [
+            "Idempotency",
+            "Idempotency-Key",
+            "cache",
+            "duplicate",
+            "409",
+            "200",
+            "تكرار",
+            "مفتاح"
+          ],
+          "idealAnswer": "الـ Idempotency تعني أن تكرار نفس الطلب عدة مرات يعطي نفس الأثر النهائي دون آثار جانبية مكررة. لأن `POST` غير Idempotent بطبيعته، نطلب من الـ Client إرسال `Idempotency-Key` (UUID) في الـ Header؛ نخزن المفتاح مع نتيجة العملية في Redis/DB، وإذا وصل نفس المفتاح مجددًا نرجع الاستجابة المخزنة فورًا دون تنفيذ الخصم مرة أخرى."
+        },
+        {
+          "id": "rest-2",
+          "topicId": "rest-apis-http",
+          "topicTitle": "GET vs POST & REST APIs",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق العملي بين أكواد الحالة `401 Unauthorized` و `403 Forbidden` و `422 Unprocessable Content`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "`401` تعني غير مصادق عليه (لا يوجد Token صالح)، `403` تعني مصادق عليه لكنه لا يملك الصلاحية، و`422` تعني فشل التحقق من صحة المدخلات (Validation).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "`401` تعني خطأ في السيرفر و`403` تعني الصفحة غير موجودة.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "`422` تُرجع فقط عند نجاح إنشاء المورد.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "`401` و`403` مترادفان تمامًا.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "ما الفرق بين `PUT` و `PATCH` في تحديث البيانات؟ واكتب مثال تصميم RESTful Endpoints نظيف لمورد `orders` وإلغاء الطلب:",
+          "codeStarter": "// اكتب مسارات RESTful لـ orders (قائمة، تفاصيل، إنشاء، تحديث جزئي، إلغاء)",
+          "codeLanguage": "http",
+          "seniorRubric": [
+            "PUT",
+            "PATCH",
+            "partial",
+            "replace",
+            "401",
+            "403",
+            "422",
+            "جزئي",
+            "استبدال"
+          ],
+          "idealAnswer": "`PUT` يستبدل المورد بالكامل (Full Replacement)، بينما `PATCH` يطبق تعديلاً جزئيًا على الحقول المرسلة فقط. تصميم المسارات: `GET /api/v1/orders`، `POST /api/v1/orders`، `GET /api/v1/orders/{id}`، `PATCH /api/v1/orders/{id}`، وللإجراء الخاص `POST /api/v1/orders/{id}/cancel` مع إرجاع `200` أو `204`."
+        },
+        {
+          "id": "rest-3",
+          "topicId": "rest-apis-http",
+          "topicTitle": "GET vs POST & REST APIs",
+          "difficulty": "senior",
+          "selectPrompt": "لماذا نستخدم `429 Too Many Requests` مع Header مثل `Retry-After` في APIs الإنتاج؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "لتطبيق Rate Limiting وحماية السيرفر وقاعدة البيانات من الإغراق (DDoS / Brute Force) وإبلاغ الـ Client بوقت الانتظار.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "لأن حجم الـ JSON أكبر من 1 ميجابايت.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "لتحويل الطلب من GET إلى POST تلقائيًا.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "لأن قاعدة البيانات تحتاج إلى Migration.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "كيف تتعامل مع Versioning للـ REST APIs (مثل `/api/v1/`) ولماذا نستخدم API Resources (DTOs) بدل إرجاع Eloquent Models مباشرة؟",
+          "codeStarter": "// لماذا return User::all(); خطر أمني ومعماري؟",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "Resource",
+            "DTO",
+            "contract",
+            "sensitive",
+            "versioning",
+            "breaking",
+            "عقد",
+            "حساسة"
+          ],
+          "idealAnswer": "إرجاع الـ Model مباشرة يكشف بنية قاعدة البيانات وقد يسرب حقولاً حساسة أو يكسر تطبيقات الـ Frontend/Mobile عند تغيير اسم عمود. استخدام `JsonResource` (أو DTO) يفصل عقد الـ API عن الداتابيز. والـ Versioning (`/api/v1/`) يسمح بإطلاق تغييرات غير متوافقة (Breaking Changes) في `v2` دون تعطيل العملاء الحاليين."
+        }
+      ]
+    },
+    {
+      "topicId": "auth-security",
+      "orderIndex": 12,
+      "topicTitle": "API Authentication (Sanctum / JWT) & Security",
+      "category": "Backend & APIs",
+      "questions": [
+        {
+          "id": "auth-1",
+          "topicId": "auth-security",
+          "topicTitle": "API Authentication (Sanctum / JWT) & Security",
+          "difficulty": "mid",
+          "selectPrompt": "ما الفرق المعماري الأساسي بين Laravel Sanctum (Stateful SPA / Personal Tokens) و JWT؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sanctum يدعم كلاً من Cookies المشفرة للـ SPA على نفس النطاق وتوكنات مخزنة في DB يسهل إلغاؤها (Revoke) فورًا، بينما JWT Stateless لا يتطلب استعلام DB للتحقق لكن إلغاءه قبل انتهاء صلاحيته أصعب.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "JWT يخزن كلمة المرور كنص واضح داخل التوكن لسهولة القراءة.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "Sanctum لا يعمل مع تطبيقات Next.js أو Mobile Apps.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "JWT لا يحتوي على توقيع (Signature) للتحقق من سلامة البيانات.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "لماذا يُعد تخزين الـ Access Token في `HttpOnly; Secure; SameSite` Cookie أكثر أمانًا من `localStorage` في المتصفح؟",
+          "codeStarter": "// قارن بين مخاطر XSS و CSRF عند اختيار مكان تخزين التوكن\n",
+          "codeLanguage": "ts",
+          "seniorRubric": [
+            "HttpOnly",
+            "XSS",
+            "CSRF",
+            "SameSite",
+            "localStorage",
+            "JavaScript",
+            "سرقة",
+            "كوكيز"
+          ],
+          "idealAnswer": "أي كود JavaScript مصاب بثغرة XSS يستطيع قراءة `localStorage` وسرقة التوكن فورًا. أما `HttpOnly` Cookie فلا يمكن لـ JavaScript قراءته نهائيًا، مما يحميه من سرقة XSS. وللحماية من هجمات CSRF المصاحبة للـ Cookies نستخدم `SameSite=Lax` (أو `Strict`) مع رمز CSRF Token (كما يفعل Sanctum SPA via `/sanctum/csrf-cookie`)."
+        },
+        {
+          "id": "auth-2",
+          "topicId": "auth-security",
+          "topicTitle": "API Authentication (Sanctum / JWT) & Security",
+          "difficulty": "senior",
+          "selectPrompt": "ما المشكلة الأمنية في استخدام JWT بمدة صلاحية طويلة (مثل 30 يومًا) بدون Refresh Token Rotation؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "إذا سُرق الـ JWT لا يمكنك إبطاله بسهولة من السيرفر قبل انتهاء الـ 30 يومًا ما لم تبنِ Blacklist في Redis (وهو ما يلغي ميزة Stateless).",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "يتوقف التوكن عن العمل بعد أول طلب.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "يتجاوز حجمه الحد المسموح لـ JSON.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "يجبر المستخدم على إعادة كتابة البريد في كل طلب.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اشرح استراتيجية Access Token قصير العمر + Refresh Token Rotation، وكيف تتعامل مع إلغاء الجلسة عند سرقة التوكن:",
+          "codeStarter": "// تدفق Refresh Token Rotation الآمن\n",
+          "codeLanguage": "ts",
+          "seniorRubric": [
+            "Access Token",
+            "Refresh Token",
+            "rotation",
+            "revoke",
+            "short-lived",
+            "reuse",
+            "تدوير",
+            "قصير"
+          ],
+          "idealAnswer": "نصدر Access Token قصير العمر (5–15 دقيقة) وRefresh Token أطول عمرًا مخزنًا في HttpOnly Cookie ومرتبطًا بقاعدة البيانات/Redis. عند التجديد نُصدر Refresh Token جديد ونبطل القديم (Rotation). إذا اكتشفنا إعادة استخدام Refresh Token قديم (علامة سرقة)، نبطل عائلة التوكنات بالكامل فورًا ونجبر المستخدم على إعادة الدخول."
+        },
+        {
+          "id": "auth-3",
+          "topicId": "auth-security",
+          "topicTitle": "API Authentication (Sanctum / JWT) & Security",
+          "difficulty": "senior",
+          "selectPrompt": "ما هي ثغرة Mass Assignment في Laravel وكيف تحمي موديلاتك منها عند استقبال `$request->all()`؟",
+          "options": [
+            {
+              "id": "a",
+              "text": "قد يرسل المهاجم حقولاً مثل `is_admin=1` أو `role=admin` في الطلب؛ ونحمي الموديل بتعريف `$fillable` واستخدام `$request->validated()` فقط.",
+              "isCorrect": true
+            },
+            {
+              "id": "b",
+              "text": "تحدث عند إرسال مصفوفة فارغة في `GET` request.",
+              "isCorrect": false
+            },
+            {
+              "id": "c",
+              "text": "تُحل بوضع `$guarded = []` في كل الموديلات.",
+              "isCorrect": false
+            },
+            {
+              "id": "d",
+              "text": "تحدث فقط في قواعد بيانات SQLite.",
+              "isCorrect": false
+            }
+          ],
+          "textPrompt": "اذكر 3 إجراءات أمنية أساسية (Security Hardening) تطبقها في أي مشروع Full-Stack (Next.js + Laravel) قبل الإطلاق للإنتاج:",
+          "codeStarter": "// 1. Mass Assignment & Validation\n// 2. CORS & Rate Limiting\n// 3. SQL Injection / XSS",
+          "codeLanguage": "php",
+          "seniorRubric": [
+            "fillable",
+            "validated",
+            "CORS",
+            "Rate Limit",
+            "SQL Injection",
+            "XSS",
+            "bindings",
+            "تشفير",
+            "تحقق"
+          ],
+          "idealAnswer": "1) استخدام `$fillable` الصريح و`$request->validated()` ومنع `$request->all()`. 2) ضبط `CORS` لنطاقات محددة فقط وتطبيق `Rate Limiting` على مسارات الدخول وOTP. 3) الاعتماد على Eloquent Parameter Binding لمنع SQL Injection، وتجنب `dangerouslySetInnerHTML` أو `{!! !!}` غير المعقم لمنع XSS، مع تفعيل HTTPS وSecurity Headers."
+        }
+      ]
+    }
+  ]
+}

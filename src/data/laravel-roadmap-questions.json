@@ -1,0 +1,937 @@
+{
+  "trackId": "php-laravel-backend-roadmap",
+  "trackTitle": "اختبار تقني: PHP & Laravel Backend Engineering (15 Branches)",
+  "durationMinutes": 60,
+  "topics": [
+    {
+      "topicId": "php-fundamentals",
+      "orderIndex": 1,
+      "topicTitle": "PHP Fundamentals",
+      "category": "PHP Core",
+      "questions": [
+        {
+          "id": "phpf-1",
+          "topicId": "php-fundamentals",
+          "topicTitle": "PHP Fundamentals",
+          "difficulty": "mid",
+          "selectPrompt": "في PHP 8+، ما الفرق الجوهري بين `match` و `switch`؟",
+          "options": [
+            { "id": "a", "text": "`match` يستخدم مقارنة صارمة (`===`)، يُرجع قيمة مباشرة، ولا يحتاج `break`، ويرمي `UnhandledMatchError` إذا لم تطابق أي حالة.", "isCorrect": true },
+            { "id": "b", "text": "`match` يستخدم مقارنة مرنة (`==`) مثل `switch`.", "isCorrect": false },
+            { "id": "c", "text": "`switch` يدعم إرجاع قيمة مباشرة في متغير بدون `return`.", "isCorrect": false },
+            { "id": "d", "text": "`match` لا يدعم وجود `default`.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب مثال `match` في PHP 8+ لتحويل حالة طلب (`pending`, `paid`, `cancelled`) مع معالجة الحالة الافتراضية، واشرح متى يسبب `==` أخطاء أمنية مقارنة بـ `===`:",
+          "codeStarter": "$statusLabel = match ($order->status) {\n    // ...\n};",
+          "codeLanguage": "php",
+          "seniorRubric": ["match", "===", "strict", "UnhandledMatchError", "type juggling", "break", "صارم", "قيمة"],
+          "idealAnswer": "`match` يعتمد على `===` (Strict comparison) مما يمنع مشاكل Type Juggling (مثل `'0' == false` أو `'123abc' == 123` في الإصدارات الأقدم)، كما يُرجع قيمة مباشرة بدون `break` ويرمي `UnhandledMatchError` إذا غاب `default`."
+        },
+        {
+          "id": "phpf-2",
+          "topicId": "php-fundamentals",
+          "topicTitle": "PHP Fundamentals",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `??` (Null Coalescing) و `?:` (Elvis Operator) في PHP؟",
+          "options": [
+            { "id": "a", "text": "`??` يتحقق فقط من `isset` (أي `null` أو غير معرّف) دون إطلاق Warning، بينما `?:` يتحقق من الـ Truthiness (فالقيم `0` و `\"\"` و `false` تعتبر Falsy).", "isCorrect": true },
+            { "id": "b", "text": "`?:` يتحقق من `null` فقط ولا يتأثر بالصفر `0`.", "isCorrect": false },
+            { "id": "c", "text": "`??` يرمي Undefined array key warning إذا لم يوجد المفتاح.", "isCorrect": false },
+            { "id": "d", "text": "كلاهما متطابقان تمامًا في السلوك.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح متى تستخدم `array_map` و `array_filter` و `array_reduce` مع Arrow Functions (`fn($x) => ...`)، واكتب مثالاً لمعالجة مصفوفة فواتير:",
+          "codeStarter": "$invoices = [\n  ['id' => 1, 'paid' => true, 'amount' => 120],\n  ['id' => 2, 'paid' => false, 'amount' => 80],\n];\n// احسب إجمالي الفواتير المدفوعة",
+          "codeLanguage": "php",
+          "seniorRubric": ["array_filter", "array_reduce", "fn(", "arrow", "null", "isset", "falsy"],
+          "idealAnswer": "Arrow functions `fn($i) => ...` تلتقط متغيرات النطاق الخارجي تلقائيًا بالنسخ (by value). نستخدم `array_filter` لاختيار المدفوعة ثم `array_reduce` أو `array_sum(array_column(...))` لحساب الإجمالي بوضوح وبدون حلقات متداخلة."
+        },
+        {
+          "id": "phpf-3",
+          "topicId": "php-fundamentals",
+          "topicTitle": "PHP Fundamentals",
+          "difficulty": "senior",
+          "selectPrompt": "كيف تتعامل مع `declare(strict_types=1);` في ملفات PHP ولماذا يُنصح بها في المشاريع الكبيرة؟",
+          "options": [
+            { "id": "a", "text": "تمنع التحويل التلقائي الصامت للأنواع (Implicit Coercion) عند تمرير المعاملات أو إرجاع القيم، وترمي `TypeError` فورًا عند عدم التطابق.", "isCorrect": true },
+            { "id": "b", "text": "تجبر جميع الملفات الأخرى في المشروع تلقائيًا على نفس الوضع حتى لو لم تُكتب فيها.", "isCorrect": false },
+            { "id": "c", "text": "تحذف الحاجة لكتابة Type Declarations.", "isCorrect": false },
+            { "id": "d", "text": "تعمل فقط في بيئة التطوير وتتوقف في الإنتاج.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح الفرق بين `Error` و `Exception` (كلاهما يرث `Throwable`) وكيف تكتب `try / catch / finally` نظيفًا دون ابتلاع الأخطاء (Swallowing Exceptions):",
+          "codeStarter": "try {\n    // ...\n} catch (Throwable $e) {\n    // ...\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["Throwable", "TypeError", "finally", "log", "rethrow", "strict_types", "تسجيل"],
+          "idealAnswer": "`Throwable` هي الواجهة الجذرية التي يرثها كل من `Error` (أخطاء المحرك مثل `TypeError`) و`Exception`. في `catch` لا نبتلع الخطأ بصمت؛ بل نسجله أو نحوله لـ Domain Exception مخصص مع الحفاظ على `$previous`، ونستخدم `finally` لإغلاق الموارد."
+        }
+      ]
+    },
+    {
+      "topicId": "http-web-fundamentals",
+      "orderIndex": 2,
+      "topicTitle": "HTTP & Web Fundamentals",
+      "category": "Web & HTTP",
+      "questions": [
+        {
+          "id": "http-1",
+          "topicId": "http-web-fundamentals",
+          "topicTitle": "HTTP & Web Fundamentals",
+          "difficulty": "mid",
+          "selectPrompt": "أي مجموعة من أكواد الحالة تعبر بدقة عن معانيها في بروتوكول HTTP؟",
+          "options": [
+            { "id": "a", "text": "`201` Created، `301` Moved Permanently، `422` Unprocessable Content، `503` Service Unavailable.", "isCorrect": true },
+            { "id": "b", "text": "`204` تعني فشل في السيرفر، و`404` تعني خطأ في صلاحيات المستخدم.", "isCorrect": false },
+            { "id": "c", "text": "`302` تعني نجاح حذف المورد.", "isCorrect": false },
+            { "id": "d", "text": "`500` تعني خطأ في مدخلات العميل (Client Validation Error).", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح خصائص الـ Cookies الأمنية (`HttpOnly`, `Secure`, `SameSite=Lax/Strict`) وكيف تحمي الجلسات من XSS و CSRF:",
+          "codeStarter": "// Set-Cookie: session_id=...; Path=/; HttpOnly; Secure; SameSite=Lax",
+          "codeLanguage": "http",
+          "seniorRubric": ["HttpOnly", "Secure", "SameSite", "XSS", "CSRF", "HTTPS", "JavaScript"],
+          "idealAnswer": "`HttpOnly` يمنع JavaScript (`document.cookie`) من قراءة الكوكي فيحميه من XSS. `Secure` يرسله عبر HTTPS فقط. `SameSite=Lax` أو `Strict` يحد من إرسال الكوكي في الطلبات العابرة للمواقع ليمنع هجمات CSRF."
+        },
+        {
+          "id": "http-2",
+          "topicId": "http-web-fundamentals",
+          "topicTitle": "HTTP & Web Fundamentals",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `Query Parameters` و `Route Parameters` و `Request Body` عند تصميم Endpoints؟",
+          "options": [
+            { "id": "a", "text": "`Route Parameters` تحدد هوية المورد (`/users/42`)، `Query Parameters` للفلترة والفرز والتصفح (`?status=active&page=2`)، و`Body` لإرسال بيانات الإنشاء/التعديل.", "isCorrect": true },
+            { "id": "b", "text": "يُفضل إرسال كلمات المرور داخل Query Parameters في طلبات GET.", "isCorrect": false },
+            { "id": "c", "text": "Route Parameters اختيارية دائمًا للفلترة.", "isCorrect": false },
+            { "id": "d", "text": "Query Parameters لا تُسجل في Server Access Logs.", "isCorrect": false }
+          ],
+          "textPrompt": "لماذا لا نضع بيانات حساسة في الـ URL/Query Parameters، وما الفرق بين Session Storage في الملفات مقابل Redis عند وجود أكثر من سيرفر (Load Balancer)؟",
+          "codeStarter": "// لماذا تفشل File Sessions مع Horizontal Scaling؟",
+          "codeLanguage": "http",
+          "seniorRubric": ["logs", "Redis", "Load Balancer", "stateless", "shared", "history", "سجلات"],
+          "idealAnswer": "الروابط تُحفظ في سجلات الخادم وتاريخ المتصفح والـ Referer headers. ومع Load Balancer، تخزين الـ Sessions كملفات محلية على سيرفر واحد يجعل المستخدم يفقد جلسته عند توجيهه لسيرفر آخر؛ لذا نستخدم مخزنًا مشتركًا مثل Redis."
+        },
+        {
+          "id": "http-3",
+          "topicId": "http-web-fundamentals",
+          "topicTitle": "HTTP & Web Fundamentals",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `PUT` و `PATCH` و `POST` من حيث الـ Idempotency؟",
+          "options": [
+            { "id": "a", "text": "`PUT` Idempotent لاستبدال المورد كاملاً، `PATCH` للتعديل الجزئي، و`POST` غير Idempotent لإنشاء مورد جديد.", "isCorrect": true },
+            { "id": "b", "text": "`POST` Idempotent دائمًا.", "isCorrect": false },
+            { "id": "c", "text": "`PUT` ينشئ نسخة جديدة مكررة في كل مرة.", "isCorrect": false },
+            { "id": "d", "text": "`PATCH` لا يقبل JSON Body.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح آلية عمل CSRF Token ولماذا لا تتطلب طلبات API المعتمدة على `Authorization: Bearer <token>` حماية CSRF عادةً:",
+          "codeStarter": "// قارن بين Cookie-based Auth و Bearer Token Auth أمام CSRF",
+          "codeLanguage": "http",
+          "seniorRubric": ["CSRF", "Bearer", "Cookie", "automatic", "header", "تلقائي"],
+          "idealAnswer": "هجوم CSRF يستغل إرسال المتصفح للـ Cookies تلقائيًا مع أي طلب لنفس الدومين. أما `Authorization: Bearer` فيُضاف يدويًا عبر الكود في الـ Header ولا يرسله المتصفح تلقائيًا، مما يحصنه من CSRF."
+        }
+      ]
+    },
+    {
+      "topicId": "sql-database",
+      "orderIndex": 3,
+      "topicTitle": "SQL & Database",
+      "category": "Database",
+      "questions": [
+        {
+          "id": "sql-1",
+          "topicId": "sql-database",
+          "topicTitle": "SQL & Database",
+          "difficulty": "mid",
+          "selectPrompt": "ما الفرق بين `WHERE` و `HAVING` في استعلامات SQL؟",
+          "options": [
+            { "id": "a", "text": "`WHERE` تفلتر الصفوف قبل التجميع (`GROUP BY`)، بينما `HAVING` تفلتر المجموعات الناتجة بعد التجميع ودوال مثل `COUNT`/`SUM`.", "isCorrect": true },
+            { "id": "b", "text": "`HAVING` تعمل قبل `WHERE` دائمًا.", "isCorrect": false },
+            { "id": "c", "text": "`WHERE` تقبل دوال التجميع مثل `SUM(total) > 100`.", "isCorrect": false },
+            { "id": "d", "text": "لا يوجد فرق بينهما.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب استعلام SQL يجلب أعلى 5 عملاء إنفاقًا الذين لديهم أكثر من 3 طلبات مدفوعة باستخدام `JOIN`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`:",
+          "codeStarter": "SELECT u.id, u.name, SUM(o.total) AS total_spent\nFROM users u\n-- أكمل الاستعلام هنا",
+          "codeLanguage": "sql",
+          "seniorRubric": ["INNER JOIN", "GROUP BY", "HAVING", "COUNT", "ORDER BY", "DESC", "LIMIT"],
+          "idealAnswer": "`INNER JOIN orders o ON o.user_id = u.id WHERE o.status = 'paid' GROUP BY u.id, u.name HAVING COUNT(o.id) > 3 ORDER BY total_spent DESC LIMIT 5;`"
+        },
+        {
+          "id": "sql-2",
+          "topicId": "sql-database",
+          "topicTitle": "SQL & Database",
+          "difficulty": "senior",
+          "selectPrompt": "ما المقصود بـ Index Selectivity ومتى يصبح إضافة Index على عمود قرارًا سيئًا؟",
+          "options": [
+            { "id": "a", "text": "الـ Selectivity تقيس تفرد القيم؛ إضافة Index على عمود قليل التنوع (مثل `boolean`) مع جدول مليء بعمليات `INSERT/UPDATE` يبطئ الكتابة دون تسريع القراءة.", "isCorrect": true },
+            { "id": "b", "text": "الـ Index يسرّع عمليات `INSERT` و`DELETE` دائمًا.", "isCorrect": false },
+            { "id": "c", "text": "الـ Composite Index يعمل بنفس الكفاءة بأي ترتيب للأعمدة.", "isCorrect": false },
+            { "id": "d", "text": "الـ Index لا يستهلك أي مساحة تخزين.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح خصائص ACID في قواعد البيانات، وكيف تستخدم `PDO Prepared Statements` للحماية من SQL Injection:",
+          "codeStarter": "$stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');\n// أكمل التنفيذ والربط الآمن",
+          "codeLanguage": "php",
+          "seniorRubric": ["ACID", "Atomicity", "Prepared", "bind", "SQL Injection", "Composite", "Leftmost"],
+          "idealAnswer": "ACID تعني: Atomicity, Consistency, Isolation, Durability. في PDO، نستخدم `prepare()` ثم `execute(['email' => $email])`؛ هذا يفصل بنية الاستعلام عن البيانات تمامًا فيرسلها المحرك كمعاملات لا تُفسر كأوامر SQL."
+        },
+        {
+          "id": "sql-3",
+          "topicId": "sql-database",
+          "topicTitle": "SQL & Database",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `INNER JOIN` و `LEFT JOIN`؟",
+          "options": [
+            { "id": "a", "text": "`INNER JOIN` يعيد الصفوف المتطابقة في الجدولين فقط، بينما `LEFT JOIN` يعيد كل صفوف الجدول الأيسر حتى لو لم يكن لها مقابل في الأيمن (بقيم NULL).", "isCorrect": true },
+            { "id": "b", "text": "`LEFT JOIN` يعيد الصفوف المتطابقة فقط.", "isCorrect": false },
+            { "id": "c", "text": "`INNER JOIN` يعيد حاصل الضرب الديكارتي مثل `CROSS JOIN`.", "isCorrect": false },
+            { "id": "d", "text": "`LEFT JOIN` يحذف الصفوف التي لا تملك مقابلاً.", "isCorrect": false }
+          ],
+          "textPrompt": "كيف تجلب المستخدمين الذين لم ينشئوا أي طلب مطلقًا باستخدام `LEFT JOIN` (أو `NOT EXISTS`) مع شرح أيهما أفضل للأداء؟",
+          "codeStarter": "-- جلب المستخدمين بدون أي طلبات\n",
+          "codeLanguage": "sql",
+          "seniorRubric": ["LEFT JOIN", "IS NULL", "NOT EXISTS", "index", "performance"],
+          "idealAnswer": "`SELECT u.* FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.id IS NULL;` أو باستخدام `WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)` وهو غالبًا أوضح للمُحسّن (Optimizer) ويتوقف عند أول مطابقة."
+        }
+      ]
+    },
+    {
+      "topicId": "php-oop",
+      "orderIndex": 4,
+      "topicTitle": "PHP OOP",
+      "category": "PHP Core",
+      "questions": [
+        {
+          "id": "oop-1",
+          "topicId": "php-oop",
+          "topicTitle": "PHP OOP",
+          "difficulty": "mid",
+          "selectPrompt": "لماذا يُفضّل مبدأ **Composition over Inheritance** في تصميم الأنظمة الحديثة؟",
+          "options": [
+            { "id": "a", "text": "لأنه يقلل الاقتران الوثيق (Tight Coupling) ويتجنب تعقيد شجرة الوراثة العميقة، ويسمح بتبديل السلوك في وقت التشغيل عبر حقن Interfaces.", "isCorrect": true },
+            { "id": "b", "text": "لأن PHP لا يدعم الوراثة (`extends`) أصلاً.", "isCorrect": false },
+            { "id": "c", "text": "لأن Composition يمنع استخدام `private` و `protected`.", "isCorrect": false },
+            { "id": "d", "text": "لأن الوراثة أسرع في تغيير السلوك ديناميكيًا.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح الفرق بين `abstract class` و `interface` و `trait` في PHP، ومتى تختار كل واحد منهم:",
+          "codeStarter": "// متى نستخدم interface vs abstract class vs trait؟",
+          "codeLanguage": "php",
+          "seniorRubric": ["interface", "abstract", "trait", "multiple", "state", "contract", "عقد"],
+          "idealAnswer": "`Interface` يحدد عقدًا (Contract) بدون تنفيذ أو State ويمكن للكلاس تطبيق أكثر من Interface. `Abstract class` يشارك كودًا وحالة (Properties) بين أصناف مرتبطة بوراثة واحدة. `Trait` لإعادة استخدام دوال أفقية بين كلاسات غير مرتبطة بدون وراثة، مع الانتباه لحل تعارض الأسماء عبر `insteadof`/`as`."
+        },
+        {
+          "id": "oop-2",
+          "topicId": "php-oop",
+          "topicTitle": "PHP OOP",
+          "difficulty": "senior",
+          "selectPrompt": "ما الذي يحققه مبدأ Dependency Inversion (حرف D في SOLID)؟",
+          "options": [
+            { "id": "a", "text": "أن تعتمد الوحدات عالية المستوى على التجريدات (Interfaces) وليس على التفاصيل التنفيذية الملموسة.", "isCorrect": true },
+            { "id": "b", "text": "أن يحتوي كل كلاس على دالة واحدة فقط.", "isCorrect": false },
+            { "id": "c", "text": "منع استخدام `final` على الكلاسات.", "isCorrect": false },
+            { "id": "d", "text": "إنشاء الكائنات باستخدام `new` داخل الكلاس نفسه.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب مثال PHP يوضح Polymorphism عبر Interface (`NotifierInterface`) مع Dependency Injection في Service Class:",
+          "codeStarter": "interface NotifierInterface {\n    public function send(string $to, string $message): void;\n}\n// أكمل التنفيذ والـ Service",
+          "codeLanguage": "php",
+          "seniorRubric": ["implements", "__construct", "Dependency Injection", "Polymorphism", "Interface"],
+          "idealAnswer": "ننشئ `EmailNotifier implements NotifierInterface` و`SmsNotifier implements NotifierInterface`، ونحقن `NotifierInterface` في `__construct(private readonly NotifierInterface $notifier)` داخل الـ Service. هكذا نبدل قناة الإرسال بدون تعديل كود الـ Service."
+        },
+        {
+          "id": "oop-3",
+          "topicId": "php-oop",
+          "topicTitle": "PHP OOP",
+          "difficulty": "senior",
+          "selectPrompt": "ما فائدة الكلمة المفتاحية `final` على الكلاس أو الدالة في PHP؟",
+          "options": [
+            { "id": "a", "text": "تمنع الوراثة من الكلاس أو عمل Overriding للدالة، مما يحمي العقود المعمارية ويشجع على Composition.", "isCorrect": true },
+            { "id": "b", "text": "تجعل الكلاس Singleton تلقائيًا.", "isCorrect": false },
+            { "id": "c", "text": "تحذف الكلاس من الذاكرة بعد أول استدعاء.", "isCorrect": false },
+            { "id": "d", "text": "تمنع إنشاء كائنات `new` من الكلاس.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح الفرق بين `public`, `protected`, `private` و`static`، ومتى تكون `static` مضرة بسهولة الاختبار (Testability)؟",
+          "codeStarter": "// لماذا Static Methods قد تصعّب الـ Unit Testing؟",
+          "codeLanguage": "php",
+          "seniorRubric": ["encapsulation", "static", "mock", "global state", "testability", "اختبار"],
+          "idealAnswer": "`private` داخل الكلاس فقط، `protected` للكلاس وأبنائه، `public` للجميع. الدوال والخصائص الـ `static` تنتمي للكلاس لا للكائن، وإذا اعتمدت على حالة عامة (Global State) تصعب عملية الـ Mocking في الاختبارات مقارنة بالـ Dependency Injection."
+        }
+      ]
+    },
+    {
+      "topicId": "composer-ecosystem",
+      "orderIndex": 5,
+      "topicTitle": "Composer & PHP Ecosystem",
+      "category": "PHP Core",
+      "questions": [
+        {
+          "id": "comp-1",
+          "topicId": "composer-ecosystem",
+          "topicTitle": "Composer & PHP Ecosystem",
+          "difficulty": "mid",
+          "selectPrompt": "كيف يعمل معيار **PSR-4 Autoloading** في Composer؟",
+          "options": [
+            { "id": "a", "text": "يربط Namespace prefix بمجلد محدد بحيث يطابق مسار الملف واسم الكلاس الـ Namespace تمامًا لتحميل الملف تلقائيًا عند الحاجة.", "isCorrect": true },
+            { "id": "b", "text": "يحمل جميع ملفات الـ PHP في الذاكرة عند بدء التشغيل دفعة واحدة.", "isCorrect": false },
+            { "id": "c", "text": "يُستخدم فقط لتحميل ملفات JavaScript.", "isCorrect": false },
+            { "id": "d", "text": "يتطلب كتابة `require_once` لكل ملف يدويًا.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح الفرق بين `require` و `require-dev` في `composer.json`، وما الفرق بين `composer install` و `composer update` في بيئة الإنتاج وCI/CD؟",
+          "codeStarter": "{\n  \"autoload\": {\n    \"psr-4\": {\n      \"App\\\\\": \"app/\"\n    }\n  }\n}",
+          "codeLanguage": "http",
+          "seniorRubric": ["composer.lock", "require-dev", "PSR-4", "PSR-12", "install", "update", "--no-dev"],
+          "idealAnswer": "`require-dev` لحزم التطوير والاختبار فقط (مثل PHPUnit) ولا تُثبت في الإنتاج (`composer install --no-dev`). في CI/CD والإنتاج نستخدم `composer install` لأنه يلتزم بالإصدارات المثبتة في `composer.lock` ولا يرقّي الحزم عشوائيًا مثل `composer update`."
+        },
+        {
+          "id": "comp-2",
+          "topicId": "composer-ecosystem",
+          "topicTitle": "Composer & PHP Ecosystem",
+          "difficulty": "senior",
+          "selectPrompt": "ما فائدة خيار `--optimize-autoloader` (أو `-o`) عند تشغيل `composer install` في الإنتاج؟",
+          "options": [
+            { "id": "a", "text": "يحول قواعد PSR-4 إلى Classmap ثابتة في الذاكرة لتقليل عمليات البحث على القرص (File I/O) وتسريع تحميل الكلاسات.", "isCorrect": true },
+            { "id": "b", "text": "يحذف ملفات `vendor/` غير المستخدمة.", "isCorrect": false },
+            { "id": "c", "text": "يضغط الصور داخل المشروع.", "isCorrect": false },
+            { "id": "d", "text": "يشغل اختبارات PHPUnit تلقائيًا.", "isCorrect": false }
+          ],
+          "textPrompt": "قارن بين أنواع الـ Autoloading في Composer (`psr-4`, `classmap`, `files`) واذكر متى نستخدم `files`:",
+          "codeStarter": "// مثال: أين نضع global helper functions في composer.json؟",
+          "codeLanguage": "http",
+          "seniorRubric": ["psr-4", "classmap", "files", "helpers", "dump-autoload"],
+          "idealAnswer": "`psr-4` للكلاسات القياسية المرتبطة بالـ Namespace، `classmap` لمسح مجلدات لا تتبع PSR-4، و`files` لتحميل ملفات دوال عامة (Helper functions) في كل طلب. بعد تعديل `composer.json` ننفذ `composer dump-autoload`."
+        },
+        {
+          "id": "comp-3",
+          "topicId": "composer-ecosystem",
+          "topicTitle": "Composer & PHP Ecosystem",
+          "difficulty": "senior",
+          "selectPrompt": "ما هو معيار **PSR-12**؟",
+          "options": [
+            { "id": "a", "text": "معيار تنسيق الكود (Coding Style Guide) الموحد في PHP (المسافات، الأقواس، ترتيب `use` والخصائص) لضمان اتساق الكود بين الفرق.", "isCorrect": true },
+            { "id": "b", "text": "بروتوكول تشفير كلمات المرور.", "isCorrect": false },
+            { "id": "c", "text": "محرك قوالب بديل عن Blade.", "isCorrect": false },
+            { "id": "d", "text": "إصدار من قواعد بيانات MySQL.", "isCorrect": false }
+          ],
+          "textPrompt": "كيف تفرض التزام الفريق بمعايير الكود (مثل PSR-12 / Laravel Pint) والتحليل الساكن (Static Analysis) تلقائيًا؟",
+          "codeStarter": "// اذكر الأدوات وخطوة الـ CI/CD",
+          "codeLanguage": "http",
+          "seniorRubric": ["PSR-12", "Pint", "PHPStan", "CI", "scripts", "hook"],
+          "idealAnswer": "نضيف `laravel/pint` و`phpstan/phpstan` في `require-dev` ونعرّف `scripts` في `composer.json`، ثم نشغلها في Pre-commit hooks وخطوط CI/CD لمنع دمج أي كود يخالف التنسيق أو يحتوي أخطاء أنواع."
+        }
+      ]
+    },
+    {
+      "topicId": "laravel-fundamentals",
+      "orderIndex": 6,
+      "topicTitle": "Laravel Fundamentals",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "lf-1",
+          "topicId": "laravel-fundamentals",
+          "topicTitle": "Laravel Fundamentals",
+          "difficulty": "mid",
+          "selectPrompt": "لماذا يُحذر من استدعاء `env()` مباشرة داخل ملفات الـ Controllers أو الـ Services بعد تشغيل `php artisan config:cache`؟",
+          "options": [
+            { "id": "a", "text": "لأن `config:cache` يدمج ملفات `config/` ويجعل `env()` تُرجع `null` خارج ملفات الإعدادات؛ الصحيح هو القراءة عبر `config('app.key')`.", "isCorrect": true },
+            { "id": "b", "text": "لأن `env()` تحذف ملف `.env` تلقائيًا.", "isCorrect": false },
+            { "id": "c", "text": "لأن `config()` لا تدعم القيم النصية.", "isCorrect": false },
+            { "id": "d", "text": "لأن `env()` تعمل فقط في Blade.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح الفرق بين Resource Controller و Single Action Controller (`__invoke`)، واكتب مثال Route Group بـ `prefix` و `middleware` و `name`:",
+          "codeStarter": "Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {\n    // ...\n});",
+          "codeLanguage": "php",
+          "seniorRubric": ["config(", "env(", "__invoke", "Resource", "Route", "MVC", "cache"],
+          "idealAnswer": "بعد `config:cache` لا يقرأ Laravel ملف `.env` في الطلبات؛ لذا نربط المتغيرات داخل `config/*.php` ونقرأها بـ `config()`. `Resource Controller` يجمع عمليات CRUD القياسية، بينما `Single Action Controller` (`__invoke`) مثالي لعملية معقدة مستقلة مثل `ProcessCheckoutController`."
+        },
+        {
+          "id": "lf-2",
+          "topicId": "laravel-fundamentals",
+          "topicTitle": "Laravel Fundamentals",
+          "difficulty": "senior",
+          "selectPrompt": "كيف يعمل Route Model Binding في Laravel عند كتابة `Route::get('/orders/{order}', ...)`؟",
+          "options": [
+            { "id": "a", "text": "يحقن Laravel نموذج `Order` المطابق تلقائيًا ويرمي `404` إذا لم يوجد، ويمكن تخصيص العمود مثل `{order:slug}`.", "isCorrect": true },
+            { "id": "b", "text": "يمرر النص الخام للـ ID فقط دون استعلام قاعدة البيانات.", "isCorrect": false },
+            { "id": "c", "text": "يتطلب كتابة `Order::find($id)` يدويًا في كل دالة.", "isCorrect": false },
+            { "id": "d", "text": "لا يعمل مع UUIDs.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح هيكل مجلدات Laravel الأساسي (`app`, `config`, `database`, `routes`, `storage`, `public`) ولماذا يجب أن يشير الـ Web Server (Nginx/Apache) إلى مجلد `public/` فقط:",
+          "codeStarter": "// لماذا DocumentRoot يجب أن يكون /public وليس جذر المشروع؟",
+          "codeLanguage": "http",
+          "seniorRubric": ["public", ".env", "storage", "routes", "security", "index.php", "حماية"],
+          "idealAnswer": "توجيه الـ Web Server إلى `public/` يمنع الوصول المباشر عبر المتصفح لملف `.env` وكود `app/` و`storage/` و`vendor/`، حيث لا يُكشف إلا `public/index.php` والأصول العامة."
+        },
+        {
+          "id": "lf-3",
+          "topicId": "laravel-fundamentals",
+          "topicTitle": "Laravel Fundamentals",
+          "difficulty": "senior",
+          "selectPrompt": "في Blade، ما الفرق بين `{{ $html }}` و `{!! $html !!}`؟",
+          "options": [
+            { "id": "a", "text": "`{{ }}` يمرر النص عبر `htmlspecialchars` للحماية من XSS، بينما `{!! !!}` يطبعه خامًا دون تعقيم.", "isCorrect": true },
+            { "id": "b", "text": "`{!! !!}` أكثر أمانًا من `{{ }}`.", "isCorrect": false },
+            { "id": "c", "text": "`{{ }}` لا يطبع المتغيرات النصية.", "isCorrect": false },
+            { "id": "d", "text": "كلاهما يعقّمان الـ HTML تلقائيًا.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح كيف تبني Blade Components قابلة لإعادة الاستخدام مع `slots` و `@props`، ولماذا نضع `@csrf` داخل فورمات الـ POST:",
+          "codeStarter": "<form method=\"POST\" action=\"/orders\">\n    @csrf\n    <!-- ... -->\n</form>",
+          "codeLanguage": "php",
+          "seniorRubric": ["csrf", "XSS", "slots", "props", "htmlspecialchars", "Blade"],
+          "idealAnswer": "`@csrf` يولد حقل `_token` المخفي للتحقق من مصدر الطلب وحماية المستخدم من هجمات CSRF. وفي Blade Components نستخدم `@props([...])` لتعريف الخصائص الافتراضية و`$slot` لتمرير المحتوى المرن."
+        }
+      ]
+    },
+    {
+      "topicId": "eloquent-database",
+      "orderIndex": 7,
+      "topicTitle": "Eloquent & Database",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "ed-1",
+          "topicId": "eloquent-database",
+          "topicTitle": "Eloquent & Database",
+          "difficulty": "mid",
+          "selectPrompt": "ما هي مشكلة الـ N+1 Query وكيف نحلها في Eloquent؟",
+          "options": [
+            { "id": "a", "text": "استعلام رئيسي واحد + N استعلامات داخل حلقة لجلب علاقة Lazy-loaded؛ وتُحل بـ Eager Loading عبر `with()`.", "isCorrect": true },
+            { "id": "b", "text": "تحدث عند استخدام `DB::transaction()`.", "isCorrect": false },
+            { "id": "c", "text": "تُحل باستخدام `Model::all()` داخل Loop.", "isCorrect": false },
+            { "id": "d", "text": "تحدث فقط في قواعد البيانات غير العلائقية.", "isCorrect": false }
+          ],
+          "textPrompt": "أصلح مشكلة N+1 في الكود التالي مع استخدام `withCount` و`select` لتقليل استهلاك الذاكرة:",
+          "codeStarter": "$users = User::all();\nforeach ($users as $user) {\n    echo $user->profile->bio . ' (' . $user->posts->count() . ')';\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["with(", "withCount", "select", "eager loading", "preventLazyLoading"],
+          "idealAnswer": "`$users = User::select(['id', 'name'])->with('profile:id,user_id,bio')->withCount('posts')->get();` مع تفعيل `Model::preventLazyLoading(!app()->isProduction())` لاكتشاف أي Lazy Loading مبكرًا."
+        },
+        {
+          "id": "ed-2",
+          "topicId": "eloquent-database",
+          "topicTitle": "Eloquent & Database",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين Local Scope و Global Scope في Eloquent؟",
+          "options": [
+            { "id": "a", "text": "Local Scope يُستدعى يدويًا على الاستعلام مثل `->active()`، بينما Global Scope يُطبق تلقائيًا على كل استعلامات الموديل (مثل `SoftDeletes` أو `TenantScope`).", "isCorrect": true },
+            { "id": "b", "text": "Global Scope لا يمكن تعطيله باستخدام `withoutGlobalScope`.", "isCorrect": false },
+            { "id": "c", "text": "Local Scope يُطبق تلقائيًا بدون استدعاء.", "isCorrect": false },
+            { "id": "d", "text": "كلاهما يستبدلان الـ Migrations.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح الفرق بين `Casts` و `Accessors/Mutators` في Laravel، واكتب مثالاً لـ `$casts` مع `Enum` أو `encrypted`:",
+          "codeStarter": "protected function casts(): array\n{\n    return [\n        // ...\n    ];\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["casts", "Enum", "Attribute", "Accessor", "Mutator", "Global Scope", "Local Scope"],
+          "idealAnswer": "`casts()` يحول أنواع الأعمدة تلقائيًا (مثل `'status' => OrderStatus::class` أو `'secret' => 'encrypted'` أو `'meta' => 'array'`). أما Accessors/Mutators (`Attribute::make(get: ..., set: ...)`) فتُخصص منطق القراءة والكتابة لقيمة حقل."
+        },
+        {
+          "id": "ed-3",
+          "topicId": "eloquent-database",
+          "topicTitle": "Eloquent & Database",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `findOrFail($id)` و `find($id)`؟",
+          "options": [
+            { "id": "a", "text": "`findOrFail` يرمي `ModelNotFoundException` (تتحول تلقائيًا لرد `404`) عند عدم وجود السجل، بينما `find` يرجع `null`.", "isCorrect": true },
+            { "id": "b", "text": "`find` يرمي خطأ 500 عند عدم وجود السجل.", "isCorrect": false },
+            { "id": "c", "text": "`findOrFail` ينشئ سجلًا جديدًا إذا لم يجده.", "isCorrect": false },
+            { "id": "d", "text": "كلاهما يرجعان `Collection` فارغة.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح متى تستخدم `belongsToMany` و `hasManyThrough` و `morphMany`، وكيف تتجنب أخطاء Mass Assignment باستخدام `$fillable`:",
+          "codeStarter": "// اذكر الفرق بين $fillable و $guarded ومتى تكون $guarded = [] خطيرة",
+          "codeLanguage": "php",
+          "seniorRubric": ["fillable", "guarded", "Mass Assignment", "belongsToMany", "morphMany", "hasManyThrough"],
+          "idealAnswer": "وضع `$guarded = []` يفتح الباب لتعديل أي عمود مثل `is_admin` إذا مرر المطور `$request->all()`. الأفضل تعريف `$fillable` صراحةً واستخدام `$request->validated()`. `belongsToMany` للجدول الوسيط، `hasManyThrough` لعلاقة عبر جدول وسيط، و`morphMany` للعلاقات متعددة الأشكال."
+        }
+      ]
+    },
+    {
+      "topicId": "laravel-app-layer",
+      "orderIndex": 8,
+      "topicTitle": "Laravel Application Layer",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "lal-1",
+          "topicId": "laravel-app-layer",
+          "topicTitle": "Laravel Application Layer",
+          "difficulty": "mid",
+          "selectPrompt": "ما الفائدة المعمارية الأساسية من نقل التحقق من المدخلات إلى `FormRequest` ومنطق الأعمال إلى `Service`؟",
+          "options": [
+            { "id": "a", "text": "الحفاظ على Thin Controllers، تسهيل إعادة استخدام منطق الأعمال (مثلاً في Controller و Console Command و Job)، وعزل الاختبارات.", "isCorrect": true },
+            { "id": "b", "text": "لأن Laravel يمنع كتابة `if` داخل الـ Controller.", "isCorrect": false },
+            { "id": "c", "text": "لأن `FormRequest` يتجاوز الـ Middleware تلقائيًا.", "isCorrect": false },
+            { "id": "d", "text": "لتقليل عدد الملفات في المشروع.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب `FormRequest` يتحقق من إنشاء طلب مع قاعدة تحقق مخصصة (Custom Rule) وتنسيق استجابة JSON موحدة عند حدوث استثناء:",
+          "codeStarter": "class StoreOrderRequest extends FormRequest\n{\n    public function rules(): array\n    {\n        return [ /* ... */ ];\n    }\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["FormRequest", "rules", "authorize", "Service", "Exception", "JSON", "Thin Controller"],
+          "idealAnswer": "في `FormRequest` نحدد `authorize()` و`rules()` (مع قواعد مخصصة `ValidationRule`). وفي طبقة الـ Exceptions (في `bootstrap/app.php` عبر `$exceptions->render(...)`) نحول الاستثناءات المخصصة لـ JSON موحد بكود HTTP دقيق."
+        },
+        {
+          "id": "lal-2",
+          "topicId": "laravel-app-layer",
+          "topicTitle": "Laravel Application Layer",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق بين `bind()` و `singleton()` في Laravel Service Container؟",
+          "options": [
+            { "id": "a", "text": "`bind()` ينشئ نسخة (Instance) جديدة في كل مرة يُطلب فيها الاعتماد، بينما `singleton()` ينشئ نسخة واحدة فقط ويشاركها طوال دورة حياة الطلب.", "isCorrect": true },
+            { "id": "b", "text": "`singleton()` يحفظ الكائن في قاعدة البيانات.", "isCorrect": false },
+            { "id": "c", "text": "`bind()` لا يدعم الـ Interfaces.", "isCorrect": false },
+            { "id": "d", "text": "كلاهما ينشئان نسخة واحدة فقط.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح كيف تعمل Contracts (Interfaces) مع الـ Service Container في Laravel، ومتى يجب الحذر من `singleton()` في Laravel Octane؟",
+          "codeStarter": "// لماذا Stateful Singleton قد يسرب بيانات بين المستخدمين في Laravel Octane؟",
+          "codeLanguage": "php",
+          "seniorRubric": ["bind", "singleton", "Octane", "stateful", "memory", "Contract", "Interface"],
+          "idealAnswer": "في PHP-FPM التقليدي يعيش الـ `singleton` لطلب واحد فقط، أما في Laravel Octane (Long-lived workers) فتبقى النسخة في الذاكرة عبر طلبات متعددة، لذا أي `singleton` يحتفظ بحالة مستخدم (Stateful) قد يسربها للمستخدم التالي."
+        },
+        {
+          "id": "lal-3",
+          "topicId": "laravel-app-layer",
+          "topicTitle": "Laravel Application Layer",
+          "difficulty": "senior",
+          "selectPrompt": "في Laravel 11+، أين تُسجّل الـ Middleware Aliases و Exception Rendering بعد إزالة `Kernel.php` و `Handler.php`؟",
+          "options": [
+            { "id": "a", "text": "داخل ملف `bootstrap/app.php` باستخدام `->withMiddleware(...)` و`->withExceptions(...)`.", "isCorrect": true },
+            { "id": "b", "text": "داخل `config/app.php` فقط.", "isCorrect": false },
+            { "id": "c", "text": "داخل `routes/web.php`.", "isCorrect": false },
+            { "id": "d", "text": "في ملف `.env`.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح ترتيب تنفيذ الـ Middleware (Global vs Route Middleware) وكيف تكتب Custom Middleware يفحص Header أو يعدل الـ Response:",
+          "codeStarter": "public function handle(Request $request, Closure $next): Response\n{\n    // قبل و بعد $next($request)\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["bootstrap/app.php", "$next($request)", "before", "after", "Global", "Route Middleware"],
+          "idealAnswer": "يمر الطلب أولاً بالـ Global Middleware ثم الـ Route Middleware. الكود قبل `$next($request)` ينفذ قبل الـ Controller (مناسب للتحقق والرفض المبكر)، والكود بعد `$response = $next($request)` يعدل الاستجابة قبل إرسالها."
+        }
+      ]
+    },
+    {
+      "topicId": "auth-authorization",
+      "orderIndex": 9,
+      "topicTitle": "Authentication & Authorization",
+      "category": "Laravel",
+      "questions": [
+        {
+          "id": "aa-1",
+          "topicId": "auth-authorization",
+          "topicTitle": "Authentication & Authorization",
+          "difficulty": "mid",
+          "selectPrompt": "ما الفرق الدقيق بين Authentication و Authorization، وبين Gates و Policies في Laravel؟",
+          "options": [
+            { "id": "a", "text": "Authentication تتحقق من الهوية، وAuthorization من الصلاحيات؛ `Gates` دوال Closure لصلاحيات عامة، بينما `Policies` كلاسات منظمة لصلاحيات مرتبطة بموديل محدد (`view`, `update`, `delete`).", "isCorrect": true },
+            { "id": "b", "text": "Policies تُستخدم لتسجيل الدخول فقط.", "isCorrect": false },
+            { "id": "c", "text": "Gates تُستخدم فقط في الـ API ولا تعمل في Blade.", "isCorrect": false },
+            { "id": "d", "text": "لا يمكن ربط Policy بموديل.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب مثال Policy لمنع ثغرة IDOR عند تعديل أو حذف مقال، مع استخدام Token Abilities في Laravel Sanctum:",
+          "codeStarter": "public function update(User $user, Post $post): bool\n{\n    // ...\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["Policy", "Gate", "IDOR", "tokenCan", "Sanctum", "user_id", "authorize"],
+          "idealAnswer": "في `PostPolicy::update`: `return $user->id === $post->user_id && $user->tokenCan('posts:update');`. وفي الـ Controller نستدعي `Gate::authorize('update', $post)` أو middleware `can:update,post` لمنع أي مستخدم من تعديل موارد غيره."
+        },
+        {
+          "id": "aa-2",
+          "topicId": "auth-authorization",
+          "topicTitle": "Authentication & Authorization",
+          "difficulty": "senior",
+          "selectPrompt": "كيف يعمل Laravel Sanctum في حالتي SPA (Same-domain) و Mobile/External API؟",
+          "options": [
+            { "id": "a", "text": "للـ SPA يستخدم Session Cookies المشفرة مع CSRF، وللموبايل/External API يصدر Personal Access Tokens مخزنة بالـ DB (بصيغة Hashed).", "isCorrect": true },
+            { "id": "b", "text": "يخزن التوكنات كنص واضح (Plaintext) في قاعدة البيانات.", "isCorrect": false },
+            { "id": "c", "text": "لا يدعم إلغاء التوكن (Token Revocation).", "isCorrect": false },
+            { "id": "d", "text": "يعتمد كليًا على JWT Stateless ولا يستخدم قاعدة البيانات.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح كيف تصمم نظام Roles & Permissions نظيف مع كاش (Caching) لتجنب استعلامات الصلاحيات في كل طلب:",
+          "codeStarter": "// كيف تتحقق من $user->hasPermission('edit-orders') بدون استعلام DB متكرر؟",
+          "codeLanguage": "php",
+          "seniorRubric": ["Roles", "Permissions", "Cache", "Sanctum", "invalidate", "revoke"],
+          "idealAnswer": "نربط `User -> Role -> Permission` مع تخزين صلاحيات الدور أو المستخدم في Redis/Cache بمفتاح مثل `user:{id}:permissions`، ونبطل الكاش فور تعديل الأدوار أو الصلاحيات."
+        },
+        {
+          "id": "aa-3",
+          "topicId": "auth-authorization",
+          "topicTitle": "Authentication & Authorization",
+          "difficulty": "senior",
+          "selectPrompt": "ما الخوارزمية الافتراضية الآمنة التي يستخدمها Laravel في `Hash::make()` لتشفير كلمات المرور؟",
+          "options": [
+            { "id": "a", "text": "Bcrypt (أو Argon2id عند تفعيلها) مع Salt عشوائي تلقائي وWork Factor مقاوم لهجمات Brute Force.", "isCorrect": true },
+            { "id": "b", "text": "MD5 بدون Salt.", "isCorrect": false },
+            { "id": "c", "text": "Base64 القابل لفك التشفير.", "isCorrect": false },
+            { "id": "d", "text": "SHA-1 السريع.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح ماذا يحدث عند تسجيل الدخول عبر Session (`Auth::attempt`) ولماذا ينفذ Laravel `$request->session()->regenerate()` بعد نجاح الدخول؟",
+          "codeStarter": "if (Auth::attempt($credentials, $remember)) {\n    $request->session()->regenerate();\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["Session Fixation", "regenerate", "invalidate", "Remember Me", "Hash::check"],
+          "idealAnswer": "`regenerate()` يغيّر الـ Session ID فورًا لمنع هجوم Session Fixation. وعند تسجيل الخروج ننفذ `Auth::logout()` مع `invalidate()` و`regenerateToken()` لإبطال الجلسة ورمز CSRF."
+        }
+      ]
+    },
+    {
+      "topicId": "rest-api",
+      "orderIndex": 10,
+      "topicTitle": "REST API",
+      "category": "APIs",
+      "questions": [
+        {
+          "id": "rapi-1",
+          "topicId": "rest-api",
+          "topicTitle": "REST API",
+          "difficulty": "mid",
+          "selectPrompt": "ما دور `API Resources` (`JsonResource` و `ResourceCollection`) في Laravel؟",
+          "options": [
+            { "id": "a", "text": "تحويل الـ Eloquent Models إلى بنية JSON موحدة وآمنة، مع دعم التحميل المشروط للعلاقات (`whenLoaded`) والحقول (`when`).", "isCorrect": true },
+            { "id": "b", "text": "إنشاء جداول قاعدة البيانات.", "isCorrect": false },
+            { "id": "c", "text": "استبدال الـ Form Requests.", "isCorrect": false },
+            { "id": "d", "text": "إرجاع كل الأعمدة بما فيها `password` و`remember_token`.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب `OrderResource` يعرض بيانات الطلب، ويستخدم `whenLoaded('items')` لتجنب Lazy Loading إذا لم تُحمل العلاقة:",
+          "codeStarter": "public function toArray(Request $request): array\n{\n    return [\n        // ...\n    ];\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["whenLoaded", "when(", "JsonResource", "ResourceCollection", "meta", "links"],
+          "idealAnswer": "نستخدم `'items' => OrderItemResource::collection($this->whenLoaded('items'))` و`'admin_note' => $this->when($request->user()?->isAdmin(), $this->admin_note)`. هذا يمنع N+1 ويفصل عقد الـ API عن الداتابيز."
+        },
+        {
+          "id": "rapi-2",
+          "topicId": "rest-api",
+          "topicTitle": "REST API",
+          "difficulty": "senior",
+          "selectPrompt": "متى تختار `cursorPaginate()` بدلاً من `paginate()` في REST APIs؟",
+          "options": [
+            { "id": "a", "text": "في الجداول الضخمة أو التمرير اللانهائي (Infinite Scroll) حيث يتجنب مشكلة بطء `OFFSET` الكبير ويحافظ على ثبات النتائج عند إضافة صفوف جديدة.", "isCorrect": true },
+            { "id": "b", "text": "عندما تريد عرض أرقام الصفحات `1, 2, 3 ... 50`.", "isCorrect": false },
+            { "id": "c", "text": "عندما يكون الجدول يحتوي على 10 صفوف فقط.", "isCorrect": false },
+            { "id": "d", "text": "عندما لا يوجد Index على عمود الترتيب.", "isCorrect": false }
+          ],
+          "textPrompt": "كيف تصمم نظام Filtering & Sorting آمن في REST API دون فتح ثغرة SQL Injection أو السماح بالفرز على أعمدة غير مفهرسة؟",
+          "codeStarter": "// مثال: ?filter[status]=paid&sort=-created_at\n",
+          "codeLanguage": "php",
+          "seniorRubric": ["whitelist", "allowed", "cursorPaginate", "OFFSET", "when(", "validation"],
+          "idealAnswer": "نعرّف قائمة بيضاء (Whitelist) للحقول المسموح بالفلترة والفرز عليها في `FormRequest` أو عبر `AllowedFilter`/`in_array()`، ونستخدم `->when($request->status, fn($q, $s) => $q->where('status', $s))` دون تمرير أسماء أعمدة خام من المستخدم."
+        },
+        {
+          "id": "rapi-3",
+          "topicId": "rest-api",
+          "topicTitle": "REST API",
+          "difficulty": "senior",
+          "selectPrompt": "ما هي أفضل استراتيجية لـ API Versioning (`/api/v1/`, `/api/v2/`) للحفاظ على Backward Compatibility؟",
+          "options": [
+            { "id": "a", "text": "فصل مسارات وResources وControllers الإصدار الجديد في namespace `V2` مع الإبقاء على `V1` لفترة انتقال وإضافة Header إعلامي مثل `Deprecation`.", "isCorrect": true },
+            { "id": "b", "text": "تعديل `v1` مباشرة وكسر تطبيقات الموبايل القديمة.", "isCorrect": false },
+            { "id": "c", "text": "نسخ قاعدة البيانات بالكامل لكل إصدار.", "isCorrect": false },
+            { "id": "d", "text": "تغيير رقم الإصدار في `package.json` فقط.", "isCorrect": false }
+          ],
+          "textPrompt": "ما هي البنية الموحدة التي تعتمدها لاستجابات النجاح والأخطاء (Success & Error Response Format) في APIs الإنتاج؟",
+          "codeStarter": "// مثال JSON موحد للنجاح (200) والخطأ (422)",
+          "codeLanguage": "http",
+          "seniorRubric": ["status", "message", "data", "errors", "422", "consistent", "versioning"],
+          "idealAnswer": "نعتمد بنية متسقة: في النجاح `{ data, meta, links }` وفي الأخطاء `{ message, errors: { field: [...] }, code }` مع أكواد HTTP قياسية (`401`, `403`, `404`, `422`, `429`, `500`) وتوثيقها عبر OpenAPI."
+        }
+      ]
+    },
+    {
+      "topicId": "async-processing",
+      "orderIndex": 11,
+      "topicTitle": "Async Processing",
+      "category": "Production",
+      "questions": [
+        {
+          "id": "async-1",
+          "topicId": "async-processing",
+          "topicTitle": "Async Processing",
+          "difficulty": "mid",
+          "selectPrompt": "لماذا نستخدم Queues و Jobs في Laravel بدلاً من تنفيذ المهام الثقيلة (مثل إرسال الإيميلات وتوليد PDF) داخل الطلب؟",
+          "options": [
+            { "id": "a", "text": "لتسريع استجابة الـ HTTP للمستخدم، ومعالجة المهام في الخلفية عبر `queue:work` مع دعم إعادة المحاولة (`Retry`) وإدارة الفشل (`failed_jobs`).", "isCorrect": true },
+            { "id": "b", "text": "لأن PHP لا يدعم إرسال الإيميلات داخل الـ Controller.", "isCorrect": false },
+            { "id": "c", "text": "لإيقاف قاعدة البيانات أثناء إرسال الإيميل.", "isCorrect": false },
+            { "id": "d", "text": "لأن الـ Queue يعمل داخل متصفح المستخدم.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح ما يحدث إذا أرسلت Job بعد `DB::beginTransaction()` وقبل `commit()` (مشكلة Race Condition مع الـ Queue Worker)، وكيف تحلها بـ `afterCommit()`؟",
+          "codeStarter": "DB::transaction(function () use ($order) {\n    // إنشاء الطلب ثم dispatch الـ Job\n});",
+          "codeLanguage": "php",
+          "seniorRubric": ["afterCommit", "transaction", "Redis", "queue:work", "tries", "backoff", "failed("],
+          "idealAnswer": "قد يلتقط الـ Redis Worker الـ Job فورًا قبل إتمام `COMMIT` فيجد `Order` غير موجود بعد! الحل هو `ProcessOrderJob::dispatch($order)->afterCommit()` (أو `ShouldBeUnique` / `public $afterCommit = true`), مع ضبط `$tries`, `$backoff`, و`failed(Throwable $e)`."
+        },
+        {
+          "id": "async-2",
+          "topicId": "async-processing",
+          "topicTitle": "Async Processing",
+          "difficulty": "senior",
+          "selectPrompt": "ما الفرق المعماري بين استدعاء `Service` مباشرةً مقابل إطلاق `Event` مع `Listeners` (مثل `OrderPaid` -> `SendInvoice`, `AwardPoints`)؟",
+          "options": [
+            { "id": "a", "text": "الـ Events تفصل الآثار الجانبية عن المنطق الأساسي (Decoupling) وتسمح بتشغيل الـ Listeners في الخلفية عبر `ShouldQueue`.", "isCorrect": true },
+            { "id": "b", "text": "الـ Listener لا يمكن تشغيله في الـ Queue.", "isCorrect": false },
+            { "id": "c", "text": "الـ Event يمنع استخدام قاعدة البيانات.", "isCorrect": false },
+            { "id": "d", "text": "الـ Events تعمل فقط في Frontend.", "isCorrect": false }
+          ],
+          "textPrompt": "في Laravel Task Scheduler (`routes/console.php`)، كيف تمنع تداخل مهمة Cron بطيئة مع نفسها (`withoutOverlapping`) ومع عدة سيرفرات (`onOneServer`)؟",
+          "codeStarter": "Schedule::command('reports:daily')\n    ->hourly()\n    // أضف الحماية هنا",
+          "codeLanguage": "php",
+          "seniorRubric": ["withoutOverlapping", "onOneServer", "ShouldQueue", "Event", "Listener", "Redis"],
+          "idealAnswer": "نضيف `->withoutOverlapping()` (يستخدم Cache Lock لمنع تشغيل نسخة ثانية قبل انتهاء الأولى) و`->onOneServer()` (يتطلب Cache driver مركزي مثل Redis) لضمان تشغيل المهمة على سيرفر واحد فقط."
+        },
+        {
+          "id": "async-3",
+          "topicId": "async-processing",
+          "topicTitle": "Async Processing",
+          "difficulty": "senior",
+          "selectPrompt": "لماذا يجب استخدام `Supervisor` (أو Laravel Horizon مع Redis) لإدارة `php artisan queue:work` في الإنتاج؟",
+          "options": [
+            { "id": "a", "text": "لإعادة تشغيل الـ Worker تلقائيًا عند توقفه أو عند تنفيذ `queue:restart` بعد النشر (Deployment) ومراقبة الذاكرة.", "isCorrect": true },
+            { "id": "b", "text": "لأنه يحول PHP إلى JavaScript.", "isCorrect": false },
+            { "id": "c", "text": "لأن `queue:work` ينهي نفسه بعد معالجة Job واحد.", "isCorrect": false },
+            { "id": "d", "text": "لإخفاء أخطاء `failed_jobs`.", "isCorrect": false }
+          ],
+          "textPrompt": "لماذا يجب جعل الـ Queued Jobs **Idempotent**، وما دور `Notifications` (`mail`, `database`, custom channels) في فصل قنوات التنبيه؟",
+          "codeStarter": "// كيف تضمن أن إعادة تشغيل Job فاشل لن ترسل نفس الفاتورة أو الخصم مرتين؟",
+          "codeLanguage": "php",
+          "seniorRubric": ["idempotent", "Horizon", "Supervisor", "queue:restart", "timeout", "Notification"],
+          "idealAnswer": "لأن الـ Job قد يُعاد تشغيله بعد Timeout أو Crash جزئي، نصممه Idempotent عبر فحص الحالة أو قفل فريد قبل التنفيذ. كما نمرر IDs أو Models خفيفة (SerializesModels) لا كائنات ضخمة، ونفصل التنبيهات عبر `Notification` channels."
+        }
+      ]
+    },
+    {
+      "topicId": "performance-scalability",
+      "orderIndex": 12,
+      "topicTitle": "Performance & Scalability",
+      "category": "Production",
+      "questions": [
+        {
+          "id": "perf-1",
+          "topicId": "performance-scalability",
+          "topicTitle": "Performance & Scalability",
+          "difficulty": "mid",
+          "selectPrompt": "ما هي مشكلة **Cache Stampede** وكيف تحلها في Laravel + Redis؟",
+          "options": [
+            { "id": "a", "text": "انتهاء صلاحية مفتاح كاش شائع في لحظة واحدة مما يدفع مئات الطلبات المتزامنة لضرب قاعدة البيانات معًا؛ وتُحل بـ `Cache::lock()` أو `Cache::flexible()`.", "isCorrect": true },
+            { "id": "b", "text": "امتلاء الـ `localStorage` في المتصفح.", "isCorrect": false },
+            { "id": "c", "text": "تُحل بعمل `Cache::flush()` كل دقيقة.", "isCorrect": false },
+            { "id": "d", "text": "تحدث فقط مع `File` cache driver.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب مثالاً لاستخدام `Cache::remember()` و `Cache::lock()->block()` لحماية استعلام ثقيل، واشرح متى تستخدم `Cache Tags` أو Event-based Invalidation:",
+          "codeStarter": "$stats = Cache::lock('rebuild-stats', 10)->block(5, function () {\n    // ...\n});",
+          "codeLanguage": "php",
+          "seniorRubric": ["Cache::remember", "Cache::lock", "TTL", "invalidation", "Redis", "Tags", "Stampede"],
+          "idealAnswer": "نستخدم `Cache::remember($key, $ttl, fn() => ...)` للبيانات القابلة للتكرار، ولحماية العمليات المكلفة نستخدم `Cache::lock()` أو `Cache::flexible()` (Stale-while-revalidate). ولإبطال الكاش بدقة نبطل المفتاح عبر Model Observer أو `Cache::tags(['products'])->flush()` في Redis."
+        },
+        {
+          "id": "perf-2",
+          "topicId": "performance-scalability",
+          "topicTitle": "Performance & Scalability",
+          "difficulty": "senior",
+          "selectPrompt": "كيف يطبق Laravel `RateLimiter` على مستوى الـ API والـ Login لحماية النظام من Brute Force و Abuse؟",
+          "options": [
+            { "id": "a", "text": "بتعريف `RateLimiter::for(...)` باستخدام `Limit::perMinute(60)->by($request->user()?->id ?: $request->ip())` وتخزين العدادات ذريًا في Redis.", "isCorrect": true },
+            { "id": "b", "text": "بإيقاف السيرفر تمامًا إذا زاد عدد الطلبات.", "isCorrect": false },
+            { "id": "c", "text": "بمنع استخدام الـ IP في `by()`.", "isCorrect": false },
+            { "id": "d", "text": "بتخزين العداد في ملف `.env`.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح هياكل بيانات Redis الأساسية (`Strings`, `Hashes`, `Lists`, `Sets`, `Sorted Sets`) ومتى تستخدم كل منها في Laravel:",
+          "codeStarter": "// مثال: Rate Limiting, Queues, Online Users, Leaderboard",
+          "codeLanguage": "php",
+          "seniorRubric": ["Redis", "Atomic", "RateLimiter", "Sorted Set", "Set", "List", "Hash", "429"],
+          "idealAnswer": "`Strings` للـ Cache والعدادات الذرية (`INCR` في Rate Limiting)، `Lists` للـ Queues، `Sets` للمستخدمين المتصلين أو Tags، `Hashes` لتخزين كائنات مثل Session، و`Sorted Sets` للـ Leaderboards أو Delayed Jobs."
+        },
+        {
+          "id": "perf-3",
+          "topicId": "performance-scalability",
+          "topicTitle": "Performance & Scalability",
+          "difficulty": "senior",
+          "selectPrompt": "عند فحص استعلام بطيء بـ `EXPLAIN` في MySQL، أي قيمة في عمود `type` تشير إلى أسوأ أداء (Full Table Scan)؟",
+          "options": [
+            { "id": "a", "text": "`ALL` (يمسح الجدول بالكامل صفًا بصف).", "isCorrect": true },
+            { "id": "b", "text": "`const` (بحث بمفتاح فريد/أساسي).", "isCorrect": false },
+            { "id": "c", "text": "`ref` (استخدام Index غير فريد).", "isCorrect": false },
+            { "id": "d", "text": "`eq_ref` (مطابقة صف واحد في JOIN).", "isCorrect": false }
+          ],
+          "textPrompt": "اذكر خطة عملية لتحسين Endpoint يعاني من بطء (Latency > 2s) من طبقة الـ Database حتى طبقة الـ HTTP:",
+          "codeStarter": "// الخطوات: 1. القياس (EXPLAIN/Telescope) -> 2. الفهارس & N+1 -> 3. الكاش والـ Queues",
+          "codeLanguage": "sql",
+          "seniorRubric": ["EXPLAIN", "N+1", "index", "Redis", "cache", "cursorPaginate", "queue"],
+          "idealAnswer": "1) قياس زمن الاستعلامات بـ Telescope/Clockwork و`EXPLAIN`. 2) حل N+1 بـ `with()`/`withCount()` وإضافة Composite Indexes مناسبة واستبدال `OFFSET` بـ `cursorPaginate`. 3) كاش القراءات المتكررة في Redis ونقل المهام الثقيلة لـ Queues."
+        }
+      ]
+    },
+    {
+      "topicId": "security",
+      "orderIndex": 13,
+      "topicTitle": "Security",
+      "category": "Production",
+      "questions": [
+        {
+          "id": "sec-1",
+          "topicId": "security",
+          "topicTitle": "Security",
+          "difficulty": "mid",
+          "selectPrompt": "ما هي المخاطر الأمنية الرئيسية عند السماح للمستخدمين برفع الملفات (File Upload) وكيف تحمي السيرفر؟",
+          "options": [
+            { "id": "a", "text": "رفع ملفات تنفيذية (مثل `.php`) أو ضخمة؛ ونحمي عبر فحص MIME الحقيقي (`mimes`), تحديد الحجم (`max`), إعادة تسمية الملف بـ UUID، وحفظه خارج `public` أو على S3.", "isCorrect": true },
+            { "id": "b", "text": "الاعتماد على امتداد الملف في اسم العميل فقط كافٍ تمامًا.", "isCorrect": false },
+            { "id": "c", "text": "حفظ الملفات باسمها الأصلي داخل `public/uploads` وتشغيلها.", "isCorrect": false },
+            { "id": "d", "text": "عدم فحص حجم الملف لتسهيل التجربة.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب قاعدة Validation آمنة لرفع صورة شخصية، واشرح كيف تحمي الأسرار (`.env`, API Keys, `APP_KEY`) وتدير تدوير المفاتيح (Secret Rotation):",
+          "codeStarter": "'avatar' => ['required', /* أكمل قواعد الملف هنا */]",
+          "codeLanguage": "php",
+          "seniorRubric": ["mimes", "max:", "hashName", "S3", "private", "APP_KEY", "rotation", ".gitignore"],
+          "idealAnswer": "`['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']` مع حفظها بـ `$file->store('avatars', 'private')` (يولد اسمًا عشوائيًا آمنًا). الأسرار لا تُرفع لـ Git أبدًا، وتُحقن عبر Secret Manager مع دعم `APP_PREVIOUS_KEYS` في Laravel لتدوير `APP_KEY` دون كسر الجلسات."
+        },
+        {
+          "id": "sec-2",
+          "topicId": "security",
+          "topicTitle": "Security",
+          "difficulty": "senior",
+          "selectPrompt": "لماذا يُعد ضبط `CORS` بـ `'allowed_origins' => ['*']` مع `'supports_credentials' => true` خطأً أمنيًا وفنيًا؟",
+          "options": [
+            { "id": "a", "text": "يسمح لأي موقع خبيث بإرسال طلبات موثقة ببيانات اعتماد المستخدم (Cookies)، كما يرفضه المتصفح قياسيًا.", "isCorrect": true },
+            { "id": "b", "text": "لأنه يمنع طلبات GET فقط.", "isCorrect": false },
+            { "id": "c", "text": "لأنه يشفر الـ JSON تلقائيًا.", "isCorrect": false },
+            { "id": "d", "text": "لأنه مطلوب دائمًا في الإنتاج.", "isCorrect": false }
+          ],
+          "textPrompt": "قارن بين XSS و CSRF و Clickjacking، واذكر الـ Security Headers الأساسية التي تضيفها في الإنتاج (`CSP`, `X-Frame-Options`, `HSTS`):",
+          "codeStarter": "// X-Frame-Options: DENY\n// Content-Security-Policy: ...",
+          "codeLanguage": "http",
+          "seniorRubric": ["CORS", "XSS", "CSRF", "Clickjacking", "X-Frame-Options", "CSP", "HSTS"],
+          "idealAnswer": "XSS يحقن JS ضارًا (يُصد بـ Output Escaping وCSP)، CSRF يستغل الكوكيز في طلب عابر للمواقع (يُصد بـ CSRF Token وSameSite)، وClickjacking يخدع المستخدم للنقر عبر `<iframe>` (يُصد بـ `X-Frame-Options: DENY` و`frame-ancestors 'none'` في CSP)."
+        },
+        {
+          "id": "sec-3",
+          "topicId": "security",
+          "topicTitle": "Security",
+          "difficulty": "senior",
+          "selectPrompt": "متى قد يتسلل SQL Injection حتى في تطبيق Laravel يستخدم Eloquent؟",
+          "options": [
+            { "id": "a", "text": "عند تمرير مدخلات المستخدم مباشرةً داخل `DB::raw()`, `whereRaw()`, `orderByRaw()` أو أسماء الأعمدة في `orderBy($request->sort)` دون Binding أو Whitelist.", "isCorrect": true },
+            { "id": "b", "text": "عند استخدام `User::where('email', $email)->first()`.", "isCorrect": false },
+            { "id": "c", "text": "عند استخدام `findOrFail($id)`.", "isCorrect": false },
+            { "id": "d", "text": "عند استخدام `FormRequest`.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب مثالاً خاطئًا لـ `whereRaw` مصاب بـ SQL Injection وكيف تصححه باستخدام Parameter Binding:",
+          "codeStarter": "// خاطئ:\nUser::whereRaw(\"email = '\" . $request->email . \"'\")->get();\n// صححه هنا:",
+          "codeLanguage": "php",
+          "seniorRubric": ["whereRaw", "binding", "?", "whitelist", "orderBy", "SQL Injection"],
+          "idealAnswer": "الصحيح هو تمرير المصفوفة كمعامل ثانٍ: `User::whereRaw('email = ?', [$request->email])->get();` أو استخدام `where('email', $request->email)`، ومع `orderBy` نتحقق أولاً من اسم العمود مقابل Whitelist."
+        }
+      ]
+    },
+    {
+      "topicId": "testing",
+      "orderIndex": 14,
+      "topicTitle": "Testing",
+      "category": "Production",
+      "questions": [
+        {
+          "id": "tst-1",
+          "topicId": "testing",
+          "topicTitle": "Testing",
+          "difficulty": "mid",
+          "selectPrompt": "ما الفرق بين Unit Test و Feature Test في Laravel؟",
+          "options": [
+            { "id": "a", "text": "Unit Test يختبر وحدة/كلاس معزولاً بدون إقلاع كامل للتطبيق أو طلبات HTTP، بينما Feature Test يختبر دورة الطلب الكاملة (Routing, Middleware, DB, JSON Response).", "isCorrect": true },
+            { "id": "b", "text": "Feature Test لا يمكنه الوصول لقاعدة البيانات.", "isCorrect": false },
+            { "id": "c", "text": "Unit Test يختبر الـ Blade فقط.", "isCorrect": false },
+            { "id": "d", "text": "كلاهما يستخدمان نفس الأسلوب ولا فرق بينهما.", "isCorrect": false }
+          ],
+          "textPrompt": "اكتب Feature Test بنمط AAA (Arrange, Act, Assert) لاختبار Endpoint إنشاء طلب محمي بـ Sanctum مع التحقق من Status Code و JSON Structure و Database:",
+          "codeStarter": "public function test_authenticated_user_can_create_order(): void\n{\n    // Arrange, Act, Assert\n}",
+          "codeLanguage": "php",
+          "seniorRubric": ["RefreshDatabase", "actingAs", "postJson", "assertCreated", "assertJsonStructure", "assertDatabaseHas", "Factory"],
+          "idealAnswer": "نستخدم `RefreshDatabase`، ننشئ مستخدمًا بـ `User::factory()->create()` و`Sanctum::actingAs($user)`، نرسل `$this->postJson('/api/v1/orders', [...])`، ثم نتحقق بـ `->assertCreated()->assertJsonStructure(['data' => ['id']])` و`$this->assertDatabaseHas('orders', [...])`."
+        },
+        {
+          "id": "tst-2",
+          "topicId": "testing",
+          "topicTitle": "Testing",
+          "difficulty": "senior",
+          "selectPrompt": "متى تستخدم `Queue::fake()`, `Mail::fake()`, و `Http::fake()` في اختبارات Laravel؟",
+          "options": [
+            { "id": "a", "text": "لمنع الاتصال بالخدمات الخارجية أو إرسال إيميلات حقيقية أثناء الاختبار، مع التحقق عبر `assertPushed`, `assertSent` من أن الكود أطلقها بالبيانات الصحيحة.", "isCorrect": true },
+            { "id": "b", "text": "لتسريع استعلامات MySQL في الإنتاج.", "isCorrect": false },
+            { "id": "c", "text": "لإنشاء بيانات وهمية في الـ Seeder.", "isCorrect": false },
+            { "id": "d", "text": "لتعطيل الـ Validation أثناء الاختبار.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح الفرق بين `Mock` و `Stub` و `Fake`، واكتب مثالاً لـ `Http::fake()` لاختبار فشل بوابة دفع خارجية (500 Error):",
+          "codeStarter": "Http::fake([\n    // محاكاة فشل بوابة الدفع\n]);",
+          "codeLanguage": "php",
+          "seniorRubric": ["Http::fake", "Queue::fake", "Mock", "Stub", "Fake", "assertSent", "assertPushed"],
+          "idealAnswer": "`Stub` يعيد قيمًا ثابتة، `Mock` يتحقق من توقعات الاستدعاء (Expectations)، و`Fake` بديل عملي خفيف بالذاكرة (مثل `Queue::fake()`). مع `Http::fake(['payments.test/*' => Http::response(['error' => 'down'], 500)])` نختبر مرونة تطبيقنا عند تعطل الطرف الثالث."
+        },
+        {
+          "id": "tst-3",
+          "topicId": "testing",
+          "topicTitle": "Testing",
+          "difficulty": "senior",
+          "selectPrompt": "كيف يعمل trait `RefreshDatabase` في اختبارات Laravel؟",
+          "options": [
+            { "id": "a", "text": "يشغل الـ Migrations مرة واحدة ثم يلف كل اختبار داخل Database Transaction ويعمل `ROLLBACK` بعده للحفاظ على نظافة وسرعة الاختبارات.", "isCorrect": true },
+            { "id": "b", "text": "يحذف قاعدة بيانات الإنتاج.", "isCorrect": false },
+            { "id": "c", "text": "يعيد تشغيل `migrate:fresh` قبل كل دالة اختبار دائمًا ببطء.", "isCorrect": false },
+            { "id": "d", "text": "يعطل الـ Foreign Keys نهائيًا.", "isCorrect": false }
+          ],
+          "textPrompt": "اذكر 4 حالات يجب تغطيتها عند كتابة API Feature Tests لأي Endpoint حساس (Happy Path + Edge Cases):",
+          "codeStarter": "// 1. Unauthenticated (401)\n// 2. Unauthorized / IDOR (403)\n// 3. Validation (422)\n// 4. Success (200/201)",
+          "codeLanguage": "php",
+          "seniorRubric": ["401", "403", "422", "201", "assertUnprocessable", "assertForbidden", "assertUnauthorized"],
+          "idealAnswer": "نغطي: 1) غير مسجل (`401`)، 2) لا يملك الصلاحية/IDOR (`403`)، 3) مدخلات ناقصة/غير صالحة (`422` مع `assertJsonValidationErrors`)، 4) الحالة الناجحة (`200/201`) والتحقق من تغير الحالة في الداتابيز."
+        }
+      ]
+    },
+    {
+      "topicId": "architecture-system-design",
+      "orderIndex": 15,
+      "topicTitle": "Architecture & System Design",
+      "category": "Production",
+      "questions": [
+        {
+          "id": "arch-1",
+          "topicId": "architecture-system-design",
+          "topicTitle": "Architecture & System Design",
+          "difficulty": "senior",
+          "selectPrompt": "أي من أنماط التصميم (Design Patterns) يناسب اختيار بوابة دفع ديناميكيًا وقت التشغيل (`Stripe`, `Paymob`, `Tap`) بدون `if/else` متشعبة؟",
+          "options": [
+            { "id": "a", "text": "Strategy Pattern مع Factory Pattern لاختيار التنفيذ المناسب عبر واجهة موحدة.", "isCorrect": true },
+            { "id": "b", "text": "Singleton Pattern فقط.", "isCorrect": false },
+            { "id": "c", "text": "Active Record فقط.", "isCorrect": false },
+            { "id": "d", "text": "Global Variables.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح مبادئ SOLID الخمسة باختصار، وكيف تطبق Strategy + Adapter Pattern لدمج أكثر من مزود شحن أو دفع:",
+          "codeStarter": "// PaymentStrategyInterface + PaymentGatewayFactory\n",
+          "codeLanguage": "php",
+          "seniorRubric": ["Strategy", "Factory", "Adapter", "Open Closed", "Single Responsibility", "SOLID", "Interface"],
+          "idealAnswer": "نطبّق Open/Closed وDependency Inversion عبر `PaymentGatewayInterface` (Strategy) مع `Adapter` لكل مزود لتوحيد استجاباته، و`Factory` يقرأ اسم البوابة ويرجع الكائن المناسب من الـ Container دون تعديل كود الـ Checkout."
+        },
+        {
+          "id": "arch-2",
+          "topicId": "architecture-system-design",
+          "topicTitle": "Architecture & System Design",
+          "difficulty": "senior",
+          "selectPrompt": "متى يكون نمط Repository Pattern مفيدًا في Laravel، ومتى يصبح طبقة زائدة غير مبررة (Over-engineering)؟",
+          "options": [
+            { "id": "a", "text": "يفيد في عزل استعلامات معقدة متكررة أو التبديل بين مصادر بيانات متعددة (DB/API)، ويصبح زائدًا عندما يكون مجرد تغليف سطحي لـ `Model::find()`.", "isCorrect": true },
+            { "id": "b", "text": "مطلوب إجباريًا حتى في مشاريع CRUD البسيطة من 3 جداول.", "isCorrect": false },
+            { "id": "c", "text": "يمنع استخدام Eloquent Relationships.", "isCorrect": false },
+            { "id": "d", "text": "يعمل فقط بدون Interfaces.", "isCorrect": false }
+          ],
+          "textPrompt": "اشرح تقسيم الطبقات (Application Layers: Controller -> Service/Action -> Domain -> Infrastructure) في مشروع Laravel كبير:",
+          "codeStarter": "// كيف تقسم مشروعًا ضخمًا دون تكديس الكود في app/Models و app/Http/Controllers؟",
+          "codeLanguage": "php",
+          "seniorRubric": ["Controller", "Service", "Domain", "Infrastructure", "Action", "Modular", "Repository"],
+          "idealAnswer": "Controller يستقبل الطلب ويرد الـ Resource؛ Application/Service/Action ينسق العمليات والـ Transactions؛ Domain يحوي القواعد والـ Entities/ValueObjects؛ وInfrastructure يحوي تطبيقات الـ DB/Redis/External APIs. ويمكن تنظيمها كـ Modules/Domains بدل مجلدات تقنية مبعثرة."
+        },
+        {
+          "id": "arch-3",
+          "topicId": "architecture-system-design",
+          "topicTitle": "Architecture & System Design",
+          "difficulty": "senior",
+          "selectPrompt": "عند تصميم نظام يخدم 100,000 طلب/دقيقة (High Traffic)، أي مما يلي يمثل الترتيب الصحيح لخطوات التوسع (Scalability)؟",
+          "options": [
+            { "id": "a", "text": "تحسين الاستعلامات والفهارس -> تفعيل Redis Caching & Queues -> جعل التطبيق Stateless وتشغيل عدة خوادم خلف Load Balancer -> Read Replicas / Partitioning.", "isCorrect": true },
+            { "id": "b", "text": "إضافة سيرفرات ويب عشوائية مع الإبقاء على File Sessions وN+1 Queries.", "isCorrect": false },
+            { "id": "c", "text": "حذف كل الـ Indexes لتسريع القراءة.", "isCorrect": false },
+            { "id": "d", "text": "تحويل كل العمليات المتزامنة إلى ملفات نصية.", "isCorrect": false }
+          ],
+          "textPrompt": "صمم باختصار معمارية نظام إشعارات أو حجز تذاكر (System Design) يغطي: DB Design, Caching, Queues, Rate Limiting, Logging & Monitoring:",
+          "codeStarter": "// اذكر المكونات الأساسية وكيف تمنع الحجز المزدوج (Double Booking) تحت الضغط",
+          "codeLanguage": "http",
+          "seniorRubric": ["Load Balancer", "Redis", "Lock", "Queue", "Rate Limiting", "Monitoring", "Stateless", "Replica"],
+          "idealAnswer": "1) Load Balancer أمام خوادم Laravel Stateless (Sessions في Redis). 2) Rate Limiting عند الـ Gateway/Middleware. 3) حجز التذكرة عبر Redis Distributed Lock + DB `lockForUpdate` داخل Transaction. 4) إصدار التذكرة وإرسال الإيميل عبر Redis Queues/Horizon. 5) Structured Logging + Metrics (Prometheus/Sentry) لمراقبة الأخطاء والـ Latency."
+        }
+      ]
+    }
+  ]
+}
