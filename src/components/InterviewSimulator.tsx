@@ -2,262 +2,199 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { ALL_ROADMAP_POINTS } from "@/lib/roadmapPoints";
 import type {
   CandidateAnswer,
   ClientQuestion,
   EvaluationReport,
-  StartInterviewResponse,
-  TrackSummary,
 } from "@/types/interview";
 import { TopHeader } from "./TopHeader";
 import { TopicsSidebar } from "./TopicsSidebar";
 import { QuestionWorkspace } from "./QuestionWorkspace";
 import { EvaluationReportView } from "./EvaluationReportView";
 
-const SESSION_STORAGE_KEY = "senior_interview_active_session_v3";
-const SEEN_IDS_STORAGE_KEY = "senior_interview_seen_ids_v1";
+const SESSION_STORAGE_KEY = "senior_interview_point_session_v1";
+const TRACK_TITLE =
+  "اختبار تقني: Full-Stack Developer (React, Next.js & Laravel)";
+const DEFAULT_DURATION_SECONDS = 60 * 60;
 
-interface PersistedSession {
-  sessionId: string;
-  trackId: string;
-  trackTitle: string;
-  availableTracks?: TrackSummary[];
-  questions: ClientQuestion[];
-  answers: Record<string, CandidateAnswer>;
-  currentIndex: number;
+interface PersistedPointSession {
+  currentPointIndex: number;
+  questionsByPointKey: Record<string, ClientQuestion>;
+  answersByPointKey: Record<string, CandidateAnswer>;
   remainingSeconds: number;
   report: EvaluationReport | null;
 }
 
-function buildInitialAnswers(
-  questions: ClientQuestion[]
-): Record<string, CandidateAnswer> {
-  const map: Record<string, CandidateAnswer> = {};
-  for (const q of questions) {
-    map[q.id] = {
-      questionId: q.id,
-      topicId: q.topicId,
-      selectedOptionId: null,
-      codeAnswer: q.codeStarter ?? "",
-      explanationAnswer: "",
-      isSkipped: false,
-    };
-  }
-  return map;
-}
-
-function loadSeenIds(): string[] {
-  try {
-    const raw = localStorage.getItem(SEEN_IDS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveSeenIds(ids: string[]) {
-  try {
-    localStorage.setItem(SEEN_IDS_STORAGE_KEY, JSON.stringify(ids));
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 export function InterviewSimulator() {
-  const [sessionId, setSessionId] = useState<string>("");
-  const [trackId, setTrackId] = useState<string>(
-    "fullstack-react-nextjs-laravel"
+  const [currentPointIndex, setCurrentPointIndex] = useState<number>(0);
+  const [questionsByPointKey, setQuestionsByPointKey] = useState<
+    Record<string, ClientQuestion>
+  >({});
+  const [answersByPointKey, setAnswersByPointKey] = useState<
+    Record<string, CandidateAnswer>
+  >({});
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(
+    DEFAULT_DURATION_SECONDS
   );
-  const [trackTitle, setTrackTitle] = useState<string>(
-    "اختبار تقني: Full-Stack Developer (React, Next.js & Laravel)"
-  );
-  const [availableTracks, setAvailableTracks] = useState<TrackSummary[]>([
-    {
-      trackId: "fullstack-react-nextjs-laravel",
-      trackTitle: "اختبار تقني: Full-Stack Developer (React, Next.js & Laravel)",
-      topicCount: 12,
-      questionCount: 36,
-      durationMinutes: 45,
-    },
-    {
-      trackId: "php-laravel-backend-roadmap",
-      trackTitle: "اختبار تقني: PHP & Laravel Backend Engineering (15 Branches)",
-      topicCount: 15,
-      questionCount: 45,
-      durationMinutes: 60,
-    },
-  ]);
-  const [questions, setQuestions] = useState<ClientQuestion[]>([]);
-  const [answers, setAnswers] = useState<Record<string, CandidateAnswer>>({});
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(45 * 60);
   const [report, setReport] = useState<EvaluationReport | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
+  const [isLoadingQuestion, setIsLoadingQuestion] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [activeSubtopic, setActiveSubtopic] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const startNewSession = useCallback(
-    async (clearSeen = false, targetTrackId?: string) => {
-      setIsLoading(true);
-      setErrorMsg(null);
-      try {
-        const activeTrack = targetTrackId ?? trackId;
-        const seenIds = clearSeen ? [] : loadSeenIds();
-        const res = await fetch("/api/interview/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            seenQuestionIds: seenIds,
-            trackId: activeTrack,
-          }),
-        });
+  const currentPoint =
+    ALL_ROADMAP_POINTS[currentPointIndex] ?? ALL_ROADMAP_POINTS[0];
+  const totalPoints = ALL_ROADMAP_POINTS.length;
 
-        if (!res.ok) {
-          throw new Error("فشل تحميل أسئلة المقابلة");
-        }
-
-        const data: StartInterviewResponse = await res.json();
-        const initialAnswers = buildInitialAnswers(data.questions);
-        const newIds = data.questions.map((q) => q.id);
-        const updatedSeen = data.unseenPoolExhausted
-          ? newIds
-          : Array.from(new Set([...seenIds, ...newIds]));
-
-        saveSeenIds(updatedSeen);
-
-        const newSession: PersistedSession = {
-          sessionId: data.sessionId,
-          trackId: data.trackId,
-          trackTitle: data.trackTitle,
-          availableTracks: data.availableTracks,
-          questions: data.questions,
-          answers: initialAnswers,
-          currentIndex: 0,
-          remainingSeconds: data.durationMinutes * 60,
-          report: null,
-        };
-
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
-
-        setSessionId(newSession.sessionId);
-        setTrackId(newSession.trackId);
-        setTrackTitle(newSession.trackTitle);
-        if (data.availableTracks?.length) {
-          setAvailableTracks(data.availableTracks);
-        }
-        setQuestions(newSession.questions);
-        setAnswers(newSession.answers);
-        setCurrentIndex(0);
-        setRemainingSeconds(newSession.remainingSeconds);
-        setReport(null);
-      } catch (err) {
-        setErrorMsg(
-          err instanceof Error ? err.message : "حدث خطأ غير متوقع أثناء البدء"
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [trackId]
-  );
-
-  // Restore existing session or start fresh on mount
+  // Restore session from localStorage on mount
   useEffect(() => {
     let cancelled = false;
 
-    async function initSession() {
+    async function restore() {
       try {
         const raw = localStorage.getItem(SESSION_STORAGE_KEY);
         if (raw) {
-          const saved = JSON.parse(raw) as PersistedSession;
-          if (!cancelled && saved?.questions?.length > 0) {
-            await Promise.resolve();
-            if (cancelled) return;
-            setSessionId(saved.sessionId);
-            if (saved.trackId) setTrackId(saved.trackId);
-            setTrackTitle(saved.trackTitle);
-            if (saved.availableTracks?.length) {
-              setAvailableTracks(saved.availableTracks);
-            }
-            setQuestions(saved.questions);
-            setAnswers(saved.answers);
-            setCurrentIndex(saved.currentIndex ?? 0);
-            setRemainingSeconds(saved.remainingSeconds ?? 45 * 60);
-            setReport(saved.report ?? null);
-            setIsLoading(false);
-            return;
+          const saved = JSON.parse(raw) as PersistedPointSession;
+          await Promise.resolve();
+          if (cancelled) return;
+          if (typeof saved.currentPointIndex === "number") {
+            setCurrentPointIndex(
+              Math.max(0, Math.min(totalPoints - 1, saved.currentPointIndex))
+            );
           }
+          if (saved.questionsByPointKey) {
+            setQuestionsByPointKey(saved.questionsByPointKey);
+          }
+          if (saved.answersByPointKey) {
+            setAnswersByPointKey(saved.answersByPointKey);
+          }
+          if (typeof saved.remainingSeconds === "number") {
+            setRemainingSeconds(saved.remainingSeconds);
+          }
+          setReport(saved.report ?? null);
         }
       } catch {
-        // Fallback to starting new session
-      }
-      if (!cancelled) {
-        await startNewSession();
+        // Ignore invalid storage
+      } finally {
+        if (!cancelled) setIsHydrated(true);
       }
     }
 
-    void initSession();
+    void restore();
     return () => {
       cancelled = true;
     };
-  }, [startNewSession]);
+  }, [totalPoints]);
 
-  // Persist session changes to localStorage
+  // Persist session changes
   useEffect(() => {
-    if (isLoading || questions.length === 0) return;
+    if (!isHydrated) return;
     try {
-      const snapshot: PersistedSession = {
-        sessionId,
-        trackId,
-        trackTitle,
-        availableTracks,
-        questions,
-        answers,
-        currentIndex,
+      const snapshot: PersistedPointSession = {
+        currentPointIndex,
+        questionsByPointKey,
+        answersByPointKey,
         remainingSeconds,
         report,
       };
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(snapshot));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [
-    isLoading,
-    sessionId,
-    trackId,
-    trackTitle,
-    availableTracks,
-    questions,
-    answers,
-    currentIndex,
+    isHydrated,
+    currentPointIndex,
+    questionsByPointKey,
+    answersByPointKey,
     remainingSeconds,
     report,
   ]);
 
+  // Fetch question for currentPoint on-demand if not cached
+  useEffect(() => {
+    if (!isHydrated || report || !currentPoint) return;
+    if (questionsByPointKey[currentPoint.key]) return;
+
+    let cancelled = false;
+    async function loadPointQuestion() {
+      setIsLoadingQuestion(true);
+      setErrorMsg(null);
+      try {
+        const res = await fetch("/api/interview/topic-question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            branchTitle: currentPoint.branchName,
+            pointName: currentPoint.pointName,
+          }),
+        });
+        if (!res.ok) throw new Error("تعذر تحميل سؤال النقطة الحالية");
+        const data = (await res.json()) as { question: ClientQuestion };
+        if (cancelled || !data.question) return;
+
+        const q: ClientQuestion = {
+          ...data.question,
+          orderIndex: currentPoint.index + 1,
+          topicTitle: `${currentPoint.branchName} — ${currentPoint.pointName}`,
+        };
+
+        setQuestionsByPointKey((prev) => ({
+          ...prev,
+          [currentPoint.key]: q,
+        }));
+
+        setAnswersByPointKey((prev) => {
+          if (prev[currentPoint.key]) return prev;
+          return {
+            ...prev,
+            [currentPoint.key]: {
+              questionId: q.id,
+              topicId: q.topicId,
+              selectedOptionId: null,
+              codeAnswer: q.codeStarter ?? "",
+              explanationAnswer: "",
+              isSkipped: false,
+            },
+          };
+        });
+      } catch (err) {
+        if (!cancelled) {
+          setErrorMsg(
+            err instanceof Error ? err.message : "حدث خطأ في تحميل السؤال"
+          );
+        }
+      } finally {
+        if (!cancelled) setIsLoadingQuestion(false);
+      }
+    }
+
+    void loadPointQuestion();
+    return () => {
+      cancelled = true;
+    };
+  }, [isHydrated, report, currentPoint, questionsByPointKey]);
+
   const submitInterview = useCallback(async () => {
-    if (isSubmitting || questions.length === 0) return;
+    if (isSubmitting) return;
     setIsSubmitting(true);
     setErrorMsg(null);
     try {
-      const orderedAnswers = questions.map(
-        (q) =>
-          answers[q.id] ?? {
-            questionId: q.id,
-            topicId: q.topicId,
-            selectedOptionId: null,
-            codeAnswer: "",
-            explanationAnswer: "",
-            isSkipped: true,
-          }
-      );
+      const answeredList = Object.values(answersByPointKey);
+      const fallbackCurrent = currentPoint
+        ? answersByPointKey[currentPoint.key]
+        : undefined;
+      const payloadAnswers =
+        answeredList.length > 0
+          ? answeredList
+          : fallbackCurrent
+          ? [fallbackCurrent]
+          : [];
 
       const res = await fetch("/api/interview/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers: orderedAnswers }),
+        body: JSON.stringify({ answers: payloadAnswers }),
       });
 
       if (!res.ok) {
@@ -274,11 +211,11 @@ export function InterviewSimulator() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [answers, isSubmitting, questions]);
+  }, [answersByPointKey, currentPoint, isSubmitting]);
 
-  // Live countdown timer with auto-submit at 00:00
+  // Countdown timer
   useEffect(() => {
-    if (isLoading || report || questions.length === 0) return;
+    if (!isHydrated || report) return;
 
     const timer = setInterval(() => {
       setRemainingSeconds((prev) => {
@@ -292,92 +229,50 @@ export function InterviewSimulator() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isLoading, report, questions.length, submitInterview]);
+  }, [isHydrated, report, submitInterview]);
 
-  const handleSelectSubtopic = useCallback(
-    async (branchTitle: string, pointName: string) => {
-      try {
-        const res = await fetch("/api/interview/topic-question", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ branchTitle, pointName }),
-        });
-        if (!res.ok) return;
-        const data = (await res.json()) as { question: ClientQuestion };
-        const q = data.question;
-        if (!q) return;
-
-        setActiveSubtopic(`${branchTitle}::${pointName}`);
-
-        setQuestions((prev) => {
-          const idx = prev.findIndex((item) => item.topicId === q.topicId);
-          if (idx >= 0) {
-            const copy = [...prev];
-            copy[idx] = { ...q, orderIndex: copy[idx].orderIndex };
-            setCurrentIndex(idx);
-            return copy;
+  const currentQuestion = currentPoint
+    ? questionsByPointKey[currentPoint.key]
+    : undefined;
+  const currentAnswer: CandidateAnswer | undefined = currentPoint
+    ? answersByPointKey[currentPoint.key] ??
+      (currentQuestion
+        ? {
+            questionId: currentQuestion.id,
+            topicId: currentQuestion.topicId,
+            selectedOptionId: null,
+            codeAnswer: currentQuestion.codeStarter ?? "",
+            explanationAnswer: "",
+            isSkipped: false,
           }
-          setCurrentIndex(prev.length);
-          return [...prev, q];
-        });
+        : undefined)
+    : undefined;
 
-        setAnswers((prev) => {
-          if (prev[q.id]) return prev;
-          return {
-            ...prev,
-            [q.id]: {
-              questionId: q.id,
-              topicId: q.topicId,
-              selectedOptionId: null,
-              codeAnswer: q.codeStarter ?? "",
-              explanationAnswer: "",
-              isSkipped: false,
-            },
-          };
-        });
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch {
-        // Ignore transient fetch errors
-      }
-    },
-    []
-  );
-
-  const currentQuestion = questions[currentIndex];
-  const currentAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
-  const answeredCount = questions.filter((q) => {
-    const ans = answers[q.id];
+  const answeredCount = ALL_ROADMAP_POINTS.filter((p) => {
+    const ans = answersByPointKey[p.key];
     if (!ans) return false;
-    const hasOption = Boolean(ans.selectedOptionId);
-    const effectiveCode =
-      ans.codeAnswer.trim() &&
-      ans.codeAnswer.trim() !== (q.codeStarter ?? "").trim();
-    const hasExplanation = ans.explanationAnswer.trim().length > 0;
-    return hasOption || Boolean(effectiveCode) || hasExplanation;
+    return Boolean(
+      ans.selectedOptionId ||
+        ans.explanationAnswer.trim().length > 0 ||
+        (ans.codeAnswer.trim().length > 0 &&
+          !ans.codeAnswer.trim().startsWith("// اكتب مثالاً عمليًا"))
+    );
   }).length;
 
   const handleUpdateAnswer = (patch: Partial<CandidateAnswer>) => {
-    if (!currentQuestion) return;
-    setAnswers((prev) => ({
+    if (!currentPoint || !currentAnswer) return;
+    setAnswersByPointKey((prev) => ({
       ...prev,
-      [currentQuestion.id]: {
-        ...(prev[currentQuestion.id] ?? {
-          questionId: currentQuestion.id,
-          topicId: currentQuestion.topicId,
-          selectedOptionId: null,
-          codeAnswer: currentQuestion.codeStarter ?? "",
-          explanationAnswer: "",
-          isSkipped: false,
-        }),
+      [currentPoint.key]: {
+        ...(prev[currentPoint.key] ?? currentAnswer),
         ...patch,
       },
     }));
   };
 
   const handleNext = () => {
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex((i) => i + 1);
+    if (currentPointIndex < totalPoints - 1) {
+      setCurrentPointIndex((i) => i + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       void submitInterview();
@@ -385,84 +280,94 @@ export function InterviewSimulator() {
   };
 
   const handleSkip = () => {
-    if (!currentQuestion) return;
+    if (!currentPoint || !currentAnswer) return;
     handleUpdateAnswer({ isSkipped: true });
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex((i) => i + 1);
+    if (currentPointIndex < totalPoints - 1) {
+      setCurrentPointIndex((i) => i + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex((i) => i - 1);
+    if (currentPointIndex > 0) {
+      setCurrentPointIndex((i) => i - 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
+  const handleRetake = () => {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    setCurrentPointIndex(0);
+    setQuestionsByPointKey({});
+    setAnswersByPointKey({});
+    setRemainingSeconds(DEFAULT_DURATION_SECONDS);
+    setReport(null);
+  };
+
   return (
-    <div className="min-h-screen text-slate-100">
+    <div className="min-h-screen text-[#F3F1EC]">
       <TopHeader
-        title={trackTitle}
+        title={TRACK_TITLE}
         remainingSeconds={remainingSeconds}
-        currentIndex={currentIndex}
-        totalQuestions={questions.length}
+        currentIndex={currentPointIndex}
+        totalQuestions={totalPoints}
         answeredCount={answeredCount}
         isCompleted={Boolean(report)}
         isSubmitting={isSubmitting}
         onFinishEarly={() => void submitInterview()}
       />
 
-      <main className="mx-auto max-w-[1480px] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
         {errorMsg && (
-          <div className="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="mb-5 rounded-xl border border-red-500/40 bg-red-950/30 px-4 py-3 text-sm text-red-200">
             {errorMsg}
           </div>
         )}
 
-        {isLoading ? (
-          <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-slate-300">
-            <Loader2 className="h-8 w-8 animate-spin text-teal-400" />
-            <p className="text-sm font-medium">
-              جاري تجهيز أسئلة المقابلة التقنية...
-            </p>
+        {!isHydrated ? (
+          <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-[#9CA3AF]">
+            <Loader2 className="h-7 w-7 animate-spin text-teal-400" />
+            <p className="text-sm font-medium">بنجهزلك خريطة الأسئلة...</p>
           </div>
         ) : report ? (
           <EvaluationReportView
             report={report}
-            onRetake={() => void startNewSession(false)}
-            isRetaking={isLoading}
+            onRetake={handleRetake}
+            isRetaking={false}
           />
-        ) : currentQuestion && currentAnswer ? (
+        ) : (
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
             <TopicsSidebar
-              questions={questions}
-              answers={answers}
-              currentIndex={currentIndex}
-              activeSubtopic={activeSubtopic}
-              onSelectTopic={(idx) => {
-                setActiveSubtopic(null);
-                setCurrentIndex(idx);
+              currentPoint={currentPoint}
+              answersByPointKey={answersByPointKey}
+              onSelectPointIndex={(idx) => {
+                setCurrentPointIndex(idx);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              onSelectSubtopic={(branchTitle, pointName) =>
-                void handleSelectSubtopic(branchTitle, pointName)
-              }
             />
 
-            <QuestionWorkspace
-              question={currentQuestion}
-              answer={currentAnswer}
-              currentIndex={currentIndex}
-              totalQuestions={questions.length}
-              isSubmitting={isSubmitting}
-              onUpdateAnswer={handleUpdateAnswer}
-              onNext={handleNext}
-              onSkip={handleSkip}
-              onPrevious={handlePrevious}
-            />
+            {isLoadingQuestion || !currentQuestion || !currentAnswer ? (
+              <div className="flex min-h-[50vh] flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-[#262A34] bg-[#191B21]">
+                <Loader2 className="h-6 w-6 animate-spin text-teal-400" />
+                <p className="text-xs text-[#9CA3AF]">
+                  جاري تحميل سؤال: {currentPoint?.pointName}
+                </p>
+              </div>
+            ) : (
+              <QuestionWorkspace
+                question={currentQuestion}
+                answer={currentAnswer}
+                currentIndex={currentPointIndex}
+                totalQuestions={totalPoints}
+                isSubmitting={isSubmitting}
+                onUpdateAnswer={handleUpdateAnswer}
+                onNext={handleNext}
+                onSkip={handleSkip}
+                onPrevious={handlePrevious}
+              />
+            )}
           </div>
-        ) : null}
+        )}
       </main>
     </div>
   );

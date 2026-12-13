@@ -11,12 +11,14 @@ import {
   Server,
 } from "lucide-react";
 import roadmapTreeData from "@/data/roadmapTree.json";
-import type { CandidateAnswer, ClientQuestion } from "@/types/interview";
-
-interface RoadmapNode {
-  name: string;
-  children: RoadmapNode[];
-}
+import {
+  ALL_ROADMAP_POINTS,
+  findPointIndexByBranch,
+  findPointIndexByLeaf,
+  type RoadmapNode,
+  type RoadmapPointItem,
+} from "@/lib/roadmapPoints";
+import type { CandidateAnswer } from "@/types/interview";
 
 interface RoadmapTreeJson {
   frontend: RoadmapNode[];
@@ -24,29 +26,23 @@ interface RoadmapTreeJson {
 }
 
 interface TopicsSidebarProps {
-  questions: ClientQuestion[];
-  answers: Record<string, CandidateAnswer>;
-  currentIndex: number;
-  activeSubtopic: string | null;
-  onSelectTopic: (index: number) => void;
-  onSelectSubtopic: (branchTitle: string, pointName: string) => void;
+  currentPoint: RoadmapPointItem;
+  answersByPointKey: Record<string, CandidateAnswer>;
+  onSelectPointIndex: (pointIndex: number) => void;
 }
 
 type SectionFilter = "all" | "frontend" | "backend";
 
 const treeData = roadmapTreeData as RoadmapTreeJson;
 
-function isQuestionAnswered(
-  question: ClientQuestion,
-  answer?: CandidateAnswer
-): boolean {
+function isPointAnswered(answer?: CandidateAnswer): boolean {
   if (!answer) return false;
-  const hasOption = Boolean(answer.selectedOptionId);
-  const effectiveCode =
-    answer.codeAnswer.trim() &&
-    answer.codeAnswer.trim() !== (question.codeStarter ?? "").trim();
-  const hasExplanation = answer.explanationAnswer.trim().length > 0;
-  return hasOption || Boolean(effectiveCode) || hasExplanation;
+  return Boolean(
+    answer.selectedOptionId ||
+      answer.explanationAnswer.trim().length > 0 ||
+      (answer.codeAnswer.trim().length > 0 &&
+        !answer.codeAnswer.trim().startsWith("// اكتب مثالاً عمليًا"))
+  );
 }
 
 function nodeMatchesQuery(node: RoadmapNode, q: string): boolean {
@@ -63,64 +59,66 @@ function countLeafAndSubNodes(node: RoadmapNode): number {
 }
 
 export function TopicsSidebar({
-  questions,
-  answers,
-  currentIndex,
-  activeSubtopic,
-  onSelectTopic,
-  onSelectSubtopic,
+  currentPoint,
+  answersByPointKey,
+  onSelectPointIndex,
 }: TopicsSidebarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [sectionFilter, setSectionFilter] = useState<SectionFilter>("all");
   const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>(
-    () => {
-      const initial: Record<string, boolean> = {};
-      if (questions[currentIndex]) {
-        initial[`branch:${questions[currentIndex].topicTitle}`] = true;
-      }
-      return initial;
-    }
+    {}
   );
 
-  const questionIndexByTitle = useMemo(() => {
-    const map = new Map<string, number>();
-    questions.forEach((q, idx) => {
-      map.set(q.topicTitle.toLowerCase(), idx);
-    });
-    return map;
-  }, [questions]);
+  const activeAncestorKeys = useMemo(() => {
+    const set = new Set<string>();
+    if (!currentPoint) return set;
+    const branchKey = `branch:${currentPoint.branchName}`;
+    set.add(branchKey);
+    let pathAcc = branchKey;
+    for (const grp of currentPoint.groupPath) {
+      pathAcc = `${pathAcc}>${grp}`;
+      set.add(pathAcc);
+    }
+    return set;
+  }, [currentPoint]);
+
+  const isKeyExpanded = (key: string): boolean => {
+    if (normalizedQuery) return true;
+    if (key in expandedNodes) return expandedNodes[key];
+    return activeAncestorKeys.has(key);
+  };
 
   const toggleExpand = (key: string) => {
     setExpandedNodes((prev) => ({
       ...prev,
-      [key]: !prev[key],
+      [key]: !(key in prev ? prev[key] : activeAncestorKeys.has(key)),
     }));
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const totalAnswered = questions.filter((q) =>
-    isQuestionAnswered(q, answers[q.id])
-  ).length;
+  const frontendPoints = ALL_ROADMAP_POINTS.filter(
+    (p) => p.category === "Frontend"
+  );
+  const backendPoints = ALL_ROADMAP_POINTS.filter(
+    (p) => p.category === "Backend"
+  );
 
-  const frontendItems = questions
-    .map((q, idx) => ({ q, idx }))
-    .filter(({ q }) => q.category === "Frontend");
-  const backendItems = questions
-    .map((q, idx) => ({ q, idx }))
-    .filter(({ q }) => q.category === "Backend");
-
-  const frontendAnswered = frontendItems.filter(({ q }) =>
-    isQuestionAnswered(q, answers[q.id])
+  const totalAnswered = ALL_ROADMAP_POINTS.filter((p) =>
+    isPointAnswered(answersByPointKey[p.key])
   ).length;
-  const backendAnswered = backendItems.filter(({ q }) =>
-    isQuestionAnswered(q, answers[q.id])
+  const frontendAnswered = frontendPoints.filter((p) =>
+    isPointAnswered(answersByPointKey[p.key])
+  ).length;
+  const backendAnswered = backendPoints.filter((p) =>
+    isPointAnswered(answersByPointKey[p.key])
   ).length;
 
   const renderNestedNode = (
     node: RoadmapNode,
     branchName: string,
     parentPath: string,
+    groupAncestors: string[],
     depth: number
   ) => {
     const nodeKey = `${parentPath}>${node.name}`;
@@ -130,10 +128,14 @@ export function TopicsSidebar({
 
     if (!isMatch) return null;
 
-    const isExpanded = Boolean(normalizedQuery ? true : expandedNodes[nodeKey]);
-    const isSubtopicActive =
-      activeSubtopic?.toLowerCase() ===
-      `${branchName}::${node.name}`.toLowerCase();
+    const isExpanded = isKeyExpanded(nodeKey);
+    const leafKey = `${branchName}::${groupAncestors.join(">")}::${node.name}`;
+    const isPointActive =
+      !hasChildren &&
+      currentPoint?.key.toLowerCase() === leafKey.toLowerCase();
+    const leafAnswer = !hasChildren ? answersByPointKey[leafKey] : undefined;
+    const isLeafAnswered = isPointAnswered(leafAnswer);
+    const isLeafSkipped = Boolean(leafAnswer?.isSkipped) && !isLeafAnswered;
 
     return (
       <li key={nodeKey} className="my-0.5">
@@ -144,14 +146,21 @@ export function TopicsSidebar({
             if (hasChildren) {
               toggleExpand(nodeKey);
             } else {
-              onSelectSubtopic(branchName, node.name);
+              const targetIdx = findPointIndexByLeaf(
+                branchName,
+                groupAncestors,
+                node.name
+              );
+              onSelectPointIndex(targetIdx);
             }
           }}
           className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors ${
-            isSubtopicActive
-              ? "bg-teal-500/15 font-medium text-teal-300"
+            isPointActive
+              ? "bg-teal-500/20 font-semibold text-teal-300"
               : hasChildren
               ? "font-medium text-[#D1CEC7] hover:bg-[#232630] hover:text-[#F3F1EC]"
+              : isLeafAnswered
+              ? "text-emerald-300 hover:bg-[#232630]/70"
               : "text-[#9CA3AF] hover:bg-[#232630]/70 hover:text-[#F3F1EC]"
           }`}
           style={{ paddingLeft: `${depth * 10 + 8}px` }}
@@ -163,10 +172,16 @@ export function TopicsSidebar({
               ) : (
                 <ChevronLeft className="h-3 w-3 shrink-0 rotate-180 text-[#6B7280]" />
               )
+            ) : isLeafAnswered ? (
+              <Check className="h-3 w-3 shrink-0 text-emerald-400" />
             ) : (
               <span
                 className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                  isSubtopicActive ? "bg-teal-400" : "bg-[#4B5063]"
+                  isPointActive
+                    ? "bg-teal-400"
+                    : isLeafSkipped
+                    ? "bg-amber-400"
+                    : "bg-[#4B5063]"
                 }`}
               />
             )}
@@ -174,17 +189,27 @@ export function TopicsSidebar({
               {node.name}
             </span>
           </span>
-          {hasChildren && (
+          {hasChildren ? (
             <span className="shrink-0 font-mono text-[10px] text-[#6B7280]">
               {node.children.length}
             </span>
-          )}
+          ) : isPointActive ? (
+            <span className="shrink-0 text-[10px] font-semibold text-teal-400">
+              الآن
+            </span>
+          ) : null}
         </button>
 
         {hasChildren && isExpanded && (
           <ul className="ml-3 border-l border-[#262A34] pl-1">
             {node.children.map((child) =>
-              renderNestedNode(child, branchName, nodeKey, depth + 1)
+              renderNestedNode(
+                child,
+                branchName,
+                nodeKey,
+                [...groupAncestors, node.name],
+                depth + 1
+              )
             )}
           </ul>
         )}
@@ -192,31 +217,34 @@ export function TopicsSidebar({
     );
   };
 
-  const renderBranch = (branch: RoadmapNode) => {
+  const renderBranch = (branch: RoadmapNode, branchNumber: number) => {
     if (normalizedQuery && !nodeMatchesQuery(branch, normalizedQuery)) {
       return null;
     }
 
-    const qIdx = questionIndexByTitle.get(branch.name.toLowerCase());
-    const question = qIdx !== undefined ? questions[qIdx] : undefined;
-    const isActive = qIdx !== undefined && qIdx === currentIndex;
-    const answer = question ? answers[question.id] : undefined;
-    const isAnswered = question ? isQuestionAnswered(question, answer) : false;
-    const isSkipped = Boolean(answer?.isSkipped) && !isAnswered;
+    const isActiveBranch =
+      currentPoint?.branchName.toLowerCase() === branch.name.toLowerCase();
+
+    const branchPoints = ALL_ROADMAP_POINTS.filter(
+      (p) => p.branchName.toLowerCase() === branch.name.toLowerCase()
+    );
+    const branchAnsweredCount = branchPoints.filter((p) =>
+      isPointAnswered(answersByPointKey[p.key])
+    ).length;
+    const isBranchComplete =
+      branchPoints.length > 0 && branchAnsweredCount === branchPoints.length;
 
     const branchKey = `branch:${branch.name}`;
-    const isExpanded = Boolean(
-      normalizedQuery ? true : expandedNodes[branchKey]
-    );
+    const isExpanded = isKeyExpanded(branchKey);
     const totalSubPoints = countLeafAndSubNodes(branch);
 
     return (
       <div
         key={branchKey}
         className={`overflow-hidden rounded-lg border transition-colors ${
-          isActive
+          isActiveBranch
             ? "border-teal-500/60 bg-[#20232C]"
-            : isAnswered
+            : isBranchComplete
             ? "border-[#2A2E39] bg-[#1B1D24] hover:border-[#3A3F4E]"
             : "border-[#242731] bg-[#15171C] hover:border-[#343846]"
         }`}
@@ -226,25 +254,25 @@ export function TopicsSidebar({
           tabIndex={0}
           onClick={() => {
             toggleExpand(branchKey);
-            if (qIdx !== undefined) {
-              onSelectTopic(qIdx);
+            if (!isActiveBranch) {
+              onSelectPointIndex(findPointIndexByBranch(branch.name));
             }
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               toggleExpand(branchKey);
-              if (qIdx !== undefined) {
-                onSelectTopic(qIdx);
+              if (!isActiveBranch) {
+                onSelectPointIndex(findPointIndexByBranch(branch.name));
               }
             }
           }}
           className="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-right select-none"
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            {isActive ? (
+            {isActiveBranch ? (
               <span className="h-2 w-2 shrink-0 rounded-full bg-teal-400" />
-            ) : isAnswered ? (
+            ) : isBranchComplete ? (
               <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
             ) : (
               <span className="h-2 w-2 shrink-0 rounded-full border border-[#4B5063]" />
@@ -252,14 +280,12 @@ export function TopicsSidebar({
 
             <span
               className={`truncate text-xs font-medium sm:text-[13px] ${
-                isActive ? "text-[#F3F1EC]" : "text-[#D1CEC7]"
+                isActiveBranch ? "text-[#F3F1EC]" : "text-[#D1CEC7]"
               }`}
             >
-              {question && (
-                <span className="ml-1 font-mono text-[11px] text-[#6B7280]">
-                  {question.orderIndex}.
-                </span>
-              )}
+              <span className="ml-1 font-mono text-[11px] text-[#6B7280]">
+                {branchNumber}.
+              </span>
               <span dir="ltr" className="inline-block">
                 {branch.name}
               </span>
@@ -267,13 +293,10 @@ export function TopicsSidebar({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            {isSkipped && !isActive && (
-              <span className="text-[10px] font-medium text-amber-400">
-                متأجل
-              </span>
-            )}
             <span className="font-mono text-[10px] text-[#6B7280]">
-              {totalSubPoints}
+              {branchAnsweredCount > 0
+                ? `${branchAnsweredCount}/${branchPoints.length}`
+                : totalSubPoints}
             </span>
             <ChevronDown
               className={`h-3.5 w-3.5 text-[#6B7280] transition-transform ${
@@ -290,7 +313,7 @@ export function TopicsSidebar({
           >
             <ul className="space-y-0.5">
               {branch.children.map((child) =>
-                renderNestedNode(child, branch.name, branchKey, 0)
+                renderNestedNode(child, branch.name, branchKey, [], 0)
               )}
             </ul>
           </div>
@@ -308,7 +331,7 @@ export function TopicsSidebar({
               خريطة المواضيع
             </h2>
             <p className="text-[11px] text-[#9CA3AF]">
-              اضغط على أي موضوع أو نقطة للتمرين عليها
+              تدرّج نقطة بنقطة أو اضغط على أي نقطة مباشرة
             </p>
           </div>
 
@@ -322,7 +345,7 @@ export function TopicsSidebar({
               <ChevronsUp className="h-3.5 w-3.5" />
             </button>
             <span className="rounded-md border border-[#2E323D] bg-[#1E2028] px-2 py-1 font-mono text-xs font-medium text-[#D1CEC7]">
-              {totalAnswered}/{questions.length}
+              {totalAnswered}/{ALL_ROADMAP_POINTS.length}
             </span>
           </div>
         </div>
@@ -338,7 +361,7 @@ export function TopicsSidebar({
                 : "text-[#9CA3AF] hover:text-[#D1CEC7]"
             }`}
           >
-            الكل ({questions.length})
+            الكل ({ALL_ROADMAP_POINTS.length})
           </button>
           <button
             type="button"
@@ -349,7 +372,7 @@ export function TopicsSidebar({
                 : "text-[#9CA3AF] hover:text-[#D1CEC7]"
             }`}
           >
-            فرونت ({frontendItems.length})
+            فرونت ({frontendPoints.length})
           </button>
           <button
             type="button"
@@ -360,7 +383,7 @@ export function TopicsSidebar({
                 : "text-[#9CA3AF] hover:text-[#D1CEC7]"
             }`}
           >
-            باك ({backendItems.length})
+            باك ({backendPoints.length})
           </button>
         </div>
 
@@ -396,11 +419,13 @@ export function TopicsSidebar({
                   </div>
                 </div>
                 <span className="rounded-md border border-[#343846] bg-[#252833] px-2.5 py-1 font-mono text-xs font-semibold text-[#E5E2DC]">
-                  {frontendAnswered}/{frontendItems.length}
+                  {frontendAnswered}/{frontendPoints.length}
                 </span>
               </div>
               <div className="space-y-1.5">
-                {treeData.frontend.map((branch) => renderBranch(branch))}
+                {treeData.frontend.map((branch, idx) =>
+                  renderBranch(branch, idx + 1)
+                )}
               </div>
             </div>
           )}
@@ -424,11 +449,13 @@ export function TopicsSidebar({
                   </div>
                 </div>
                 <span className="rounded-md border border-[#343846] bg-[#252833] px-2.5 py-1 font-mono text-xs font-semibold text-[#E5E2DC]">
-                  {backendAnswered}/{backendItems.length}
+                  {backendAnswered}/{backendPoints.length}
                 </span>
               </div>
               <div className="space-y-1.5">
-                {treeData.backend.map((branch) => renderBranch(branch))}
+                {treeData.backend.map((branch, idx) =>
+                  renderBranch(branch, treeData.frontend.length + idx + 1)
+                )}
               </div>
             </div>
           )}
