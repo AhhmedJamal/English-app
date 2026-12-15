@@ -1,37 +1,165 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-arabic), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: var(--font-cairo), system-ui, -apple-system, sans-serif;
+    background-color: #f6f8fc;
+    color: #0f172a;
+  }
+
+  .dark body {
+    background-color: #050811;
+    color: #f1f5f9;
+  }
+
+  [dir="ltr"] {
+    font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  }
 }
 
-body {
-  background-color: #121317;
-  color: #f3f1ec;
+/* Ambient top page glow */
+.page-ambient {
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(99, 102, 241, 0.12), transparent),
+    radial-gradient(ellipse 50% 30% at 85% 0%, rgba(14, 165, 233, 0.08), transparent);
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #2e323d #121317;
+.dark .page-ambient {
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% -12%, rgba(99, 102, 241, 0.22), transparent),
+    radial-gradient(ellipse 45% 30% at 85% 0%, rgba(6, 182, 212, 0.14), transparent);
 }
 
-*::-webkit-scrollbar {
+/* Elevated glass-like card surface */
+.pro-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.06);
+}
+
+.dark .pro-card {
+  background: rgba(13, 19, 36, 0.88);
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Subtle dot pattern for the pro chat studio canvas */
+.chat-canvas {
+  background-color: #f8fafc;
+  background-image: radial-gradient(rgba(99, 102, 241, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.dark .chat-canvas {
+  background-color: #080c18;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+}
+
+/* Translation privacy blur */
+.translation-blur {
+  filter: blur(6px);
+  user-select: none;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.translation-blur:hover {
+  filter: none;
+}
+
+/* Smooth entrance animation */
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Live Audio Equalizer Wave Bars */
+@keyframes waveBounce {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sound-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+
+.sound-wave span {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  animation: waveBounce 0.75s ease-in-out infinite;
+}
+
+.sound-wave span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.sound-wave span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* 3D Flashcard Flip */
+.perspective-1000 {
+  perspective: 1100px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Thin subtle scrollbars */
+::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-*::-webkit-scrollbar-track {
-  background: #121317;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-*::-webkit-scrollbar-thumb {
-  background-color: #2e323d;
-  border-radius: 9999px;
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 999px;
 }
 
-@media print {
-  body {
-    background: #121317 !important;
-    color: #f3f1ec !important;
-  }
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
 }

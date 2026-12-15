@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
+import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-arabic",
+const cairo = Cairo({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700", "800"],
+  variable: "--font-cairo",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-jakarta",
 });
 
 export const metadata: Metadata = {
-  title: "اختبار تقني: Full-Stack Developer (React, Next.js & Laravel)",
+  title: "SpeakDaily | منصة المحادثات اليومية بالإنجليزية",
   description:
-    "منصة محاكاة المقابلات التقنية والتقييم الذكي لمطوري Full-Stack (React, Next.js & Laravel)",
+    "منصة تفاعلية لتعلم أهم المحادثات اليومية بالإنجليزية: كلمات وجمل مع نطق صوتي لكل كلمة، ومحادثات شات بتقمص الأدوار مع صديق أو بمفردك.",
 };
 
 export default function RootLayout({
@@ -26,12 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ar"
-      dir="rtl"
-      className={`${ibmPlexArabic.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
-    >
-      <body className="min-h-full bg-[#121317] text-[#F3F1EC] font-sans selection:bg-amber-500/25 selection:text-amber-100">
+    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${cairo.variable} ${jakarta.variable}`}>
+      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
         {children}
       </body>
     </html>

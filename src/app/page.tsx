@@ -1,5 +1,5 @@
-import { InterviewSimulator } from "@/components/InterviewSimulator";
+import { SpeakDailyApp } from "@/components/SpeakDailyApp";
 
 export default function HomePage() {
-  return <InterviewSimulator />;
+  return <SpeakDailyApp />;
 }
