@@ -2553,5 +2553,690 @@ export const SCENARIOS: Scenario[] = [
         "ar": "متحمس جداً! كانت صدفة جميلة جداً إني قابلتك!"
       }
     ]
+  },
+  {
+    "id": "bank",
+    "icon": "🏦",
+    "titleAr": "في البنك",
+    "titleEn": "At the Bank",
+    "level": "متوسط",
+    "levelEn": "Intermediate",
+    "descriptionAr": "فتح حساب بنكي، التحويل، والاستفسار عن البطاقة البنكية.",
+    "color": "#0f766e",
+    "words": [
+      {
+        "en": "Account",
+        "ipa": "أكاونت",
+        "ar": "حساب بنكي",
+        "example": "I would like to open a savings account.",
+        "exampleAr": "أود فتح حساب توفير."
+      },
+      {
+        "en": "Transfer",
+        "ipa": "ترانسفير",
+        "ar": "تحويل مالي",
+        "example": "How long does an international transfer take?",
+        "exampleAr": "كم يستغرق التحويل الدولي؟"
+      },
+      {
+        "en": "Balance",
+        "ipa": "بالانس",
+        "ar": "الرصيد",
+        "example": "Could I check my account balance?",
+        "exampleAr": "هل يمكنني التحقق من رصيد حسابي؟"
+      },
+      {
+        "en": "Debit card",
+        "ipa": "ديبيت كارد",
+        "ar": "بطاقة خصم مباشر",
+        "example": "My new debit card hasn't arrived yet.",
+        "exampleAr": "بطاقة الخصم الجديدة الخاصة بي لم تصل بعد."
+      },
+      {
+        "en": "Deposit",
+        "ipa": "ديبوزيت",
+        "ar": "إيداع",
+        "example": "I want to deposit some cash.",
+        "exampleAr": "أريد إيداع بعض النقود."
+      },
+      {
+        "en": "Withdraw",
+        "ipa": "ويذدرو",
+        "ar": "سحب نقدي",
+        "example": "I need to withdraw two hundred dollars.",
+        "exampleAr": "أحتاج لسحب مائتي دولار."
+      }
+    ],
+    "sentences": [
+      {
+        "en": "I'd like to open a new bank account.",
+        "ar": "أود فتح حساب بنكي جديد.",
+        "tag": "حساب جديد"
+      },
+      {
+        "en": "What documents do I need to bring?",
+        "ar": "ما هي المستندات التي أحتاج لإحضارها؟",
+        "tag": "استفسار"
+      },
+      {
+        "en": "Is there a monthly fee for this account?",
+        "ar": "هل هناك رسوم شهرية على هذا الحساب؟",
+        "tag": "الرسوم"
+      },
+      {
+        "en": "My card was declined at the store.",
+        "ar": "تم رفض بطاقتي في المتجر.",
+        "tag": "مشكلة"
+      },
+      {
+        "en": "Can I activate mobile banking today?",
+        "ar": "هل يمكنني تفعيل تطبيق البنك على الموبايل اليوم؟",
+        "tag": "خدمات"
+      }
+    ],
+    "roles": {
+      "A": {
+        "name": "Bank Clerk",
+        "nameAr": "موظف البنك",
+        "avatar": "🏦",
+        "color": "#0f766e"
+      },
+      "B": {
+        "name": "Client",
+        "nameAr": "العميل",
+        "avatar": "💳",
+        "color": "#2563eb"
+      }
+    },
+    "dialogue": [
+      {
+        "speaker": "A",
+        "en": "Good morning! Welcome to Metro Bank. How can I help you today?",
+        "ar": "صباح الخير! أهلاً بك في مترو بنك. كيف يمكنني مساعدتك اليوم؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Hi! I'd like to open a checking account, please.",
+        "ar": "أهلاً! أود فتح حساب جاري، من فضلك."
+      },
+      {
+        "speaker": "A",
+        "en": "Of course! May I see your ID and proof of address?",
+        "ar": "بالطبع! هل يمكنني رؤية بطاقة هويتك وإثبات العنوان؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Sure, here is my passport and my utility bill.",
+        "ar": "بالتأكيد، تفضل جواز سفري وفاتورة الكهرباء."
+      },
+      {
+        "speaker": "A",
+        "en": "Everything looks great. Would you like a debit card and mobile banking?",
+        "ar": "كل شيء يبدو ممتازاً. هل تريد بطاقة خصم مباشر وتطبيق الموبايل البنكي؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Yes, please! Is there any monthly fee?",
+        "ar": "نعم، من فضلك! هل توجد أي رسوم شهرية؟"
+      },
+      {
+        "speaker": "A",
+        "en": "No monthly fee at all as long as you keep a small minimum balance.",
+        "ar": "لا توجد أي رسوم شهرية طالما تحتفظ بحد أدنى بسيط للرصيد."
+      },
+      {
+        "speaker": "B",
+        "en": "Awesome! When will my debit card arrive?",
+        "ar": "رائع! متى ستصل بطاقة الخصم الخاصة بي؟"
+      },
+      {
+        "speaker": "A",
+        "en": "It will arrive by mail in three to five business days.",
+        "ar": "ستصل عبر البريد خلال ثلاثة إلى خمسة أيام عمل."
+      }
+    ]
+  },
+  {
+    "id": "pharmacy",
+    "icon": "💊",
+    "titleAr": "في الصيدلية",
+    "titleEn": "At the Pharmacy",
+    "level": "مبتدئ",
+    "levelEn": "Beginner",
+    "descriptionAr": "شراء الأدوية، السؤال عن البدائل، ومعرفة الجرعة والآثار الجانبية.",
+    "color": "#10b981",
+    "words": [
+      {
+        "en": "Painkiller",
+        "ipa": "بين كيلر",
+        "ar": "مسكن للألم",
+        "example": "Can you recommend a mild painkiller?",
+        "exampleAr": "هل يمكنك ترشيح مسكن ألم خفيف؟"
+      },
+      {
+        "en": "Vitamins",
+        "ipa": "فايتامينز",
+        "ar": "فيتامينات",
+        "example": "I'm looking for Vitamin C tablets.",
+        "exampleAr": "أبحث عن أقراص فيتامين سي."
+      },
+      {
+        "en": "Side effects",
+        "ipa": "سايد إيفيكتس",
+        "ar": "آثار جانبية",
+        "example": "Does this medicine have any side effects?",
+        "exampleAr": "هل لهذا الدواء أي آثار جانبية؟"
+      },
+      {
+        "en": "Drowsy",
+        "ipa": "دراوزي",
+        "ar": "نعسان / يسبب النعاس",
+        "example": "Will this cough syrup make me drowsy?",
+        "exampleAr": "هل دواء الكحة هذا سيسبب لي النعاس؟"
+      },
+      {
+        "en": "Over-the-counter",
+        "ipa": "أوفر ذا كاونتر",
+        "ar": "بدون روشتة",
+        "example": "Is this available over-the-counter?",
+        "exampleAr": "هل هذا متوفر بدون روشتة طبية؟"
+      },
+      {
+        "en": "Bandage",
+        "ipa": "بانديدج",
+        "ar": "لاصق طبي / ضمادة",
+        "example": "I need a box of adhesive bandages.",
+        "exampleAr": "أحتاج علبة لاصق طبي."
+      }
+    ],
+    "sentences": [
+      {
+        "en": "I have a prescription to pick up.",
+        "ar": "لدي روشتة أريد صرفها.",
+        "tag": "صرف دواء"
+      },
+      {
+        "en": "Do you have something for a stuffy nose?",
+        "ar": "هل لديكم شيء لانسداد الأنف؟",
+        "tag": "طلب علاج"
+      },
+      {
+        "en": "How many times a day should I take this?",
+        "ar": "كم مرة في اليوم يجب أن آخذ هذا؟",
+        "tag": "الجرعة"
+      },
+      {
+        "en": "Will this make me sleepy?",
+        "ar": "هل سيسبب لي هذا النعاس؟",
+        "tag": "آثار جانبية"
+      },
+      {
+        "en": "Do you have a generic brand for this?",
+        "ar": "هل لديكم بديل بنفس المادة الفعالة؟",
+        "tag": "بديل"
+      }
+    ],
+    "roles": {
+      "A": {
+        "name": "Pharmacist",
+        "nameAr": "الصيدلي",
+        "avatar": "👨‍⚕️",
+        "color": "#10b981"
+      },
+      "B": {
+        "name": "Customer",
+        "nameAr": "العميل",
+        "avatar": "🙋",
+        "color": "#3b82f6"
+      }
+    },
+    "dialogue": [
+      {
+        "speaker": "A",
+        "en": "Hello! How can I help you today?",
+        "ar": "أهلاً! كيف يمكنني مساعدتك اليوم؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Hi! Do you have something for seasonal allergies?",
+        "ar": "أهلاً! هل لديكم شيء لحساسية الموسم؟"
+      },
+      {
+        "speaker": "A",
+        "en": "Yes, we have non-drowsy allergy tablets right here.",
+        "ar": "نعم، لدينا أقراص للحساسية لا تسبب النعاس هنا تماماً."
+      },
+      {
+        "speaker": "B",
+        "en": "Great! How often should I take them?",
+        "ar": "رائع! كم مرة يجب أن آخذها؟"
+      },
+      {
+        "speaker": "A",
+        "en": "Just one tablet every 24 hours, with a glass of water.",
+        "ar": "قرص واحد فقط كل 24 ساعة، مع كوب من الماء."
+      },
+      {
+        "speaker": "B",
+        "en": "Should I take it before or after food?",
+        "ar": "هل آخذه قبل الأكل أم بعده؟"
+      },
+      {
+        "speaker": "A",
+        "en": "You can take it with or without food — either way is fine.",
+        "ar": "يمكنك أخذه مع الطعام أو بدونه — كلاهما مناسب."
+      },
+      {
+        "speaker": "B",
+        "en": "Perfect, I'll take one box. Thank you!",
+        "ar": "ممتاز، سآخذ علبة واحدة. شكراً لك!"
+      }
+    ]
+  },
+  {
+    "id": "cinema",
+    "icon": "🎬",
+    "titleAr": "في السينما",
+    "titleEn": "At the Cinema",
+    "level": "مبتدئ",
+    "levelEn": "Beginner",
+    "descriptionAr": "حجز التذاكر، اختيار المقاعد، وطلب الفشار والمشروبات.",
+    "color": "#7c3aed",
+    "words": [
+      {
+        "en": "Ticket",
+        "ipa": "تيكيت",
+        "ar": "تذكرة",
+        "example": "Two tickets for the 8 PM show, please.",
+        "exampleAr": "تذكرتان لعرض الساعة 8 مساءً، من فضلك."
+      },
+      {
+        "en": "Popcorn",
+        "ipa": "بوب كورن",
+        "ar": "فشار",
+        "example": "Let's get a large salted popcorn.",
+        "exampleAr": "دعنا نأخذ فشاراً كبيراً مملحاً."
+      },
+      {
+        "en": "Showtime",
+        "ipa": "شو تايم",
+        "ar": "موعد العرض",
+        "example": "What is the next showtime for this movie?",
+        "exampleAr": "ما هو موعد العرض القادم لهذا الفيلم؟"
+      },
+      {
+        "en": "Subtitles",
+        "ipa": "ساب تايتلز",
+        "ar": "ترجمة الفيلم",
+        "example": "Does the movie have Arabic subtitles?",
+        "exampleAr": "هل الفيلم مترجم للعربية؟"
+      },
+      {
+        "en": "Sold out",
+        "ipa": "سولد أوت",
+        "ar": "نفدت التذاكر",
+        "example": "The 7 PM show is completely sold out.",
+        "exampleAr": "عرض الساعة 7 مساءً نفدت تذاكره بالكامل."
+      },
+      {
+        "en": "Screen",
+        "ipa": "سكرين",
+        "ar": "قاعة العرض / الشاشة",
+        "example": "Your movie is playing in Screen 4.",
+        "exampleAr": "فيلمك يُعرض في القاعة رقم 4."
+      }
+    ],
+    "sentences": [
+      {
+        "en": "Two tickets for the action movie, please.",
+        "ar": "تذكرتان لفيلم الأكشن، من فضلك.",
+        "tag": "حجز"
+      },
+      {
+        "en": "Are there any seats left in the middle?",
+        "ar": "هل توجد أي مقاعد متاحة في المنتصف؟",
+        "tag": "المقاعد"
+      },
+      {
+        "en": "What time does the movie end?",
+        "ar": "متى ينتهي الفيلم؟",
+        "tag": "الوقت"
+      },
+      {
+        "en": "Can I get a combo with popcorn and soda?",
+        "ar": "هل يمكنني أخذ وجبة فشار مع مشروب غازي؟",
+        "tag": "سناكس"
+      },
+      {
+        "en": "Enjoy the movie!",
+        "ar": "استمتع بالفيلم!",
+        "tag": "تحية"
+      }
+    ],
+    "roles": {
+      "A": {
+        "name": "Ticket Seller",
+        "nameAr": "موظف التذاكر",
+        "avatar": "🎟️",
+        "color": "#7c3aed"
+      },
+      "B": {
+        "name": "Moviegoer",
+        "nameAr": "المشاهد",
+        "avatar": "🍿",
+        "color": "#ec4899"
+      }
+    },
+    "dialogue": [
+      {
+        "speaker": "A",
+        "en": "Welcome to Star Cinema! Which movie would you like to see?",
+        "ar": "أهلاً بك في ستار سينما! أي فيلم تود مشاهدته؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Hi! Two tickets for the 8:30 show of Horizon, please.",
+        "ar": "أهلاً! تذكرتان لعرض الساعة 8:30 لفيلم هورايزون، من فضلك."
+      },
+      {
+        "speaker": "A",
+        "en": "Sure! Where would you like to sit? Rows F and G are open in the center.",
+        "ar": "بالتأكيد! أين تفضل الجلوس؟ الصفان F و G متاحان في المنتصف."
+      },
+      {
+        "speaker": "B",
+        "en": "Row G in the middle sounds perfect!",
+        "ar": "الصف G في المنتصف يبدو ممتازاً!"
+      },
+      {
+        "speaker": "A",
+        "en": "Great! Would you like to add a popcorn and drink combo?",
+        "ar": "رائع! هل تود إضافة كومبو فشار ومشروب؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Yes, one large caramel popcorn and two sodas, please.",
+        "ar": "نعم، فشار كراميل كبير واحد واثنين مشروب غازي، من فضلك."
+      },
+      {
+        "speaker": "A",
+        "en": "Here are your tickets. It's in Screen 5 on the left. Enjoy the show!",
+        "ar": "تفضل تذاكرك. العرض في القاعة رقم 5 على اليسار. استمتع بالعرض!"
+      },
+      {
+        "speaker": "B",
+        "en": "Thank you so much!",
+        "ar": "شكراً جزيلاً لك!"
+      }
+    ]
+  },
+  {
+    "id": "support",
+    "icon": "🎧",
+    "titleAr": "مكالمة خدمة العملاء",
+    "titleEn": "Customer Support Call",
+    "level": "متوسط",
+    "levelEn": "Intermediate",
+    "descriptionAr": "الإبلاغ عن مشكلة في طلب أونلاين، الاستبدال، أو مشكلة الإنترنت.",
+    "color": "#0284c7",
+    "words": [
+      {
+        "en": "Order number",
+        "ipa": "أوردر نامبر",
+        "ar": "رقم الطلب",
+        "example": "Could you share your order number?",
+        "exampleAr": "هل يمكنك مشاركة رقم طلبك؟"
+      },
+      {
+        "en": "Damaged",
+        "ipa": "داميدجد",
+        "ar": "تالف / مكسور",
+        "example": "The package arrived damaged.",
+        "exampleAr": "وصلت الشحنة تالفة."
+      },
+      {
+        "en": "Replacement",
+        "ipa": "ريبليسمنت",
+        "ar": "بديل / استبدال",
+        "example": "We can send you a free replacement.",
+        "exampleAr": "يمكننا إرسال بديل مجاني لك."
+      },
+      {
+        "en": "Tracking",
+        "ipa": "تراكينج",
+        "ar": "تتبع الشحنة",
+        "example": "My tracking link hasn't updated.",
+        "exampleAr": "رابط تتبع الشحنة لم يتحدث."
+      },
+      {
+        "en": "Issue",
+        "ipa": "إيشو",
+        "ar": "مشكلة",
+        "example": "I'm calling about an issue with my order.",
+        "exampleAr": "أتصل بخصوص مشكلة في طلبي."
+      },
+      {
+        "en": "Resolve",
+        "ipa": "ريزولف",
+        "ar": "يحل (المشكلة)",
+        "example": "We'll resolve this as quickly as possible.",
+        "exampleAr": "سنحل هذا الأمر بأسرع ما يمكن."
+      }
+    ],
+    "sentences": [
+      {
+        "en": "I'm calling about an order I placed last week.",
+        "ar": "أتصل بخصوص طلب قمت به الأسبوع الماضي.",
+        "tag": "البداية"
+      },
+      {
+        "en": "I received the wrong item.",
+        "ar": "استلمت منتجاً خاطئاً.",
+        "tag": "المشكلة"
+      },
+      {
+        "en": "Can I get a replacement or a full refund?",
+        "ar": "هل يمكنني الحصول على استبدال أو استرجاع كامل للمبلغ؟",
+        "tag": "الحل"
+      },
+      {
+        "en": "Thank you for sorting this out so quickly.",
+        "ar": "شكراً لحل هذا الأمر بهذه السرعة.",
+        "tag": "شكر"
+      },
+      {
+        "en": "Will I receive a confirmation email?",
+        "ar": "هل سأستلم رسالة تأكيد عبر البريد الإلكتروني؟",
+        "tag": "متابعة"
+      }
+    ],
+    "roles": {
+      "A": {
+        "name": "Support Agent",
+        "nameAr": "موظف الدعم",
+        "avatar": "🎧",
+        "color": "#0284c7"
+      },
+      "B": {
+        "name": "Customer",
+        "nameAr": "العميل",
+        "avatar": "📦",
+        "color": "#f97316"
+      }
+    },
+    "dialogue": [
+      {
+        "speaker": "A",
+        "en": "Thank you for calling TechStore Support. My name is Adam. How can I assist you?",
+        "ar": "شكراً لاتصالك بدعم تيك ستور. اسمي آدم. كيف يمكنني مساعدتك؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Hi Adam. I received my headphones today, but the box was damaged and one side isn't working.",
+        "ar": "أهلاً آدم. استلمت سماعاتي اليوم، لكن العلبة كانت تالفة وأحد الجانبين لا يعمل."
+      },
+      {
+        "speaker": "A",
+        "en": "I'm really sorry about that! Could you give me your order number so I can look it up?",
+        "ar": "أنا آسف جداً على ذلك! هل يمكنك إعطائي رقم طلبك لأبحث عنه؟"
+      },
+      {
+        "speaker": "B",
+        "en": "Yes, it's TS-4092.",
+        "ar": "نعم، الرقم هو TS-4092."
+      },
+      {
+        "speaker": "A",
+        "en": "Got it, thank you. Would you prefer a free replacement or a full refund?",
+        "ar": "وجدته، شكراً لك. هل تفضل استبدالاً مجانياً أم استرجاعاً كاملاً للمبلغ؟"
+      },
+      {
+        "speaker": "B",
+        "en": "A replacement would be great, please.",
+        "ar": "الاستبدال سيكون رائعاً، من فضلك."
+      },
+      {
+        "speaker": "A",
+        "en": "Done! I've shipped a brand-new pair with express delivery, and you'll get a confirmation email shortly.",
+        "ar": "تم! لقد شحنت زوجاً جديداً تماماً بتوصيل سريع، وستصلك رسالة تأكيد قريباً."
+      },
+      {
+        "speaker": "B",
+        "en": "That was super helpful. Thank you, Adam!",
+        "ar": "هذا كان مفيداً للغاية. شكراً لك يا آدم!"
+      }
+    ]
+  },
+  {
+    "id": "negotiation",
+    "icon": "📈",
+    "titleAr": "التفاوض على الراتب والعرض",
+    "titleEn": "Salary Negotiation",
+    "level": "متقدم",
+    "levelEn": "Upper-Intermediate",
+    "descriptionAr": "مناقشة عرض العمل، التفاوض باحترافية على الراتب والمزايا.",
+    "color": "#be185d",
+    "words": [
+      {
+        "en": "Offer",
+        "ipa": "أوفر",
+        "ar": "عرض عمل",
+        "example": "Thank you so much for the generous offer.",
+        "exampleAr": "شكراً جزيلاً على عرض العمل الكريم."
+      },
+      {
+        "en": "Compensation",
+        "ipa": "كومبينسيشن",
+        "ar": "الراتب والمزايا الإجمالية",
+        "example": "Let's discuss the total compensation package.",
+        "exampleAr": "دعنا نناقش حزمة الراتب والمزايا الإجمالية."
+      },
+      {
+        "en": "Market rate",
+        "ipa": "ماركت ريت",
+        "ar": "متوسط السوق",
+        "example": "Based on the market rate, I was expecting a bit more.",
+        "exampleAr": "بناءً على متوسط السوق، كنت أتوقع أكثر قليلاً."
+      },
+      {
+        "en": "Flexible",
+        "ipa": "فليكسبل",
+        "ar": "مرن",
+        "example": "Is there any flexibility on the base salary?",
+        "exampleAr": "هل هناك أي مرونة في الراتب الأساسي؟"
+      },
+      {
+        "en": "Benefits",
+        "ipa": "بينفيتس",
+        "ar": "مزايا وظيفية (تأمين، إجازات)",
+        "example": "The health benefits are very competitive.",
+        "exampleAr": "مزايا التأمين الصحي تنافسية جداً."
+      },
+      {
+        "en": "Value",
+        "ipa": "فاليو",
+        "ar": "قيمة مضافة",
+        "example": "I'm confident I can bring strong value to the team.",
+        "exampleAr": "أنا واثق أنني سأقدم قيمة كبيرة للفريق."
+      }
+    ],
+    "sentences": [
+      {
+        "en": "I'm really excited about joining the team.",
+        "ar": "أنا متحمس حقاً للانضمام إلى الفريق.",
+        "tag": "حماس"
+      },
+      {
+        "en": "Is there room to negotiate the base salary?",
+        "ar": "هل هناك مجال للتفاوض على الراتب الأساسي؟",
+        "tag": "تفاوض"
+      },
+      {
+        "en": "Based on my experience, I was hoping for something closer to $4,500.",
+        "ar": "بناءً على خبرتي، كنت آمل في رقم أقرب لـ 4500 دولار.",
+        "tag": "عرض مضاد"
+      },
+      {
+        "en": "Could I take a day or two to review the offer?",
+        "ar": "هل يمكنني أخذ يوم أو يومين لمراجعة العرض؟",
+        "tag": "طلب وقت"
+      },
+      {
+        "en": "That sounds fair — I'd be happy to accept!",
+        "ar": "هذا يبدو عادلاً — يسعدني قبول العرض!",
+        "tag": "موافقة"
+      }
+    ],
+    "roles": {
+      "A": {
+        "name": "HR Manager",
+        "nameAr": "مدير الموارد البشرية",
+        "avatar": "👩‍💼",
+        "color": "#be185d"
+      },
+      "B": {
+        "name": "Candidate",
+        "nameAr": "المرشح للوظيفة",
+        "avatar": "🧑‍💻",
+        "color": "#4f46e5"
+      }
+    },
+    "dialogue": [
+      {
+        "speaker": "A",
+        "en": "Congratulations! The team loved talking to you, and we'd love to offer you the role.",
+        "ar": "تهانينا! أحب الفريق التحدث معك، ويسعدنا أن نعرض عليك الوظيفة."
+      },
+      {
+        "speaker": "B",
+        "en": "Thank you so much! I'm genuinely excited about the team and the projects.",
+        "ar": "شكراً جزيلاً! أنا متحمس بصدق للفريق والمشاريع."
+      },
+      {
+        "speaker": "A",
+        "en": "We sent over the offer letter with a starting salary of $3,800 per month. What do you think?",
+        "ar": "أرسلنا لك خطاب العرض براتب يبدأ من 3800 دولار شهرياً. ما رأيك؟"
+      },
+      {
+        "speaker": "B",
+        "en": "I really appreciate the offer. Based on my experience and the market rate, is there any flexibility to move closer to $4,200?",
+        "ar": "أقدر العرض حقاً. بناءً على خبرتي ومتوسط السوق، هل هناك أي مرونة للاقتراب من 4200 دولار؟"
+      },
+      {
+        "speaker": "A",
+        "en": "That's a fair ask. Let me check our budget... We can meet you at $4,100 plus a performance bonus.",
+        "ar": "هذا طلب منطقي. دعني أتحقق من الميزانية... يمكننا الوصول إلى 4100 دولار بالإضافة إلى مكافأة أداء."
+      },
+      {
+        "speaker": "B",
+        "en": "That sounds very fair! Thank you for working with me on this. I'm happy to accept!",
+        "ar": "هذا يبدو عادلاً جداً! شكراً لتعاونكم معي في هذا الأمر. يسعدني قبول العرض!"
+      },
+      {
+        "speaker": "A",
+        "en": "Wonderful! Welcome aboard — we'll send the updated contract today.",
+        "ar": "رائع! أهلاً بك معنا — سنرسل لك العقد المُحدّث اليوم."
+      }
+    ]
   }
 ];

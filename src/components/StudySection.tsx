@@ -9,38 +9,64 @@ import {
   ChevronRight,
   Layers,
   MessageSquareQuote,
+  Mic,
   Play,
   RotateCw,
   Shuffle,
   Square,
+  Star,
+  Trophy,
   Volume2,
 } from "lucide-react";
 import { Scenario } from "@/data/scenarios";
-import { speakText, stopSpeech } from "@/lib/speech";
+import {
+  AccentType,
+  PronunciationResult,
+  speakText,
+  startPronunciationCheck,
+  stopSpeech,
+} from "@/lib/speech";
+import { QuizPanel } from "./QuizPanel";
 
 interface StudySectionProps {
   topic: Scenario;
   showTranslation: boolean;
   speechRate: number;
+  accent: AccentType;
   learnedItems: Set<string>;
+  favoriteItems: Set<string>;
   onToggleLearned: (key: string) => void;
+  onToggleFavorite: (key: string) => void;
+  onActivityCompleted: (points?: number) => void;
   onToast: (msg: string) => void;
 }
 
-type StudySubtab = "words" | "sentences" | "flashcards";
+type StudySubtab = "words" | "sentences" | "flashcards" | "quiz";
 
 export function StudySection({
   topic,
   showTranslation,
   speechRate,
+  accent,
   learnedItems,
+  favoriteItems,
   onToggleLearned,
+  onToggleFavorite,
+  onActivityCompleted,
   onToast,
 }: StudySectionProps) {
   const [subtab, setSubtab] = useState<StudySubtab>("words");
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [isPlayingAll, setIsPlayingAll] = useState(false);
   const [activeSpeakId, setActiveSpeakId] = useState<string | null>(null);
   const playingAllRef = useRef(false);
+
+  // Mic Pronunciation Check on Sentences
+  const [listeningSentIdx, setListeningSentIdx] = useState<number | null>(null);
+  const [sentPronResults, setSentPronResults] = useState<
+    Record<number, PronunciationResult>
+  >({});
+  const stopMicRef = useRef<(() => void) | null>(null);
 
   // Flashcards state
   const [fcOrder, setFcOrder] = useState<number[]>([]);
@@ -51,9 +77,13 @@ export function StudySection({
     setFcOrder(topic.words.map((_, i) => i));
     setFcIndex(0);
     setFcFlipped(false);
+    setOnlyFavorites(false);
     playingAllRef.current = false;
     setIsPlayingAll(false);
     setActiveSpeakId(null);
+    setListeningSentIdx(null);
+    setSentPronResults({});
+    stopMicRef.current?.();
   }, [topic.id, topic.words.length]);
 
   const stopAll = () => {
@@ -69,9 +99,32 @@ export function StudySection({
     speakText(text, {
       speaker: "A",
       rate: speechRate,
+      accent,
       onEnd: () => {
         setActiveSpeakId((curr) => (curr === id ? null : curr));
       },
+    });
+  };
+
+  const handleMicCheckSentence = (idx: number, sentence: string) => {
+    stopAll();
+    if (listeningSentIdx === idx) {
+      stopMicRef.current?.();
+      setListeningSentIdx(null);
+      return;
+    }
+    stopMicRef.current?.();
+    setListeningSentIdx(idx);
+    stopMicRef.current = startPronunciationCheck(sentence, accent, {
+      onResult: (res) => {
+        setSentPronResults((prev) => ({ ...prev, [idx]: res }));
+        if (res.accuracy >= 70) {
+          onActivityCompleted(1);
+          onToast(`نطق رائع! الدقة ${res.accuracy}% 🎤`);
+        }
+      },
+      onError: (msg) => onToast(msg),
+      onEnd: () => setListeningSentIdx(null),
     });
   };
 
@@ -104,6 +157,7 @@ export function StudySection({
       speakText(item.text, {
         speaker: "A",
         rate: speechRate,
+        accent,
         onEnd: () => {
           idx++;
           if (playingAllRef.current) {
@@ -134,18 +188,28 @@ export function StudySection({
   const currentCardKey = `${topic.id}:w:${currentWordIdx}`;
   const isCurrentCardLearned = learnedItems.has(currentCardKey);
 
+  const favWordsCount = topic.words.filter((_, i) =>
+    favoriteItems.has(`${topic.id}:w:${i}`)
+  ).length;
+
+  const displayedWords = topic.words
+    .map((w, idx) => ({ w, idx }))
+    .filter(({ idx }) =>
+      onlyFavorites ? favoriteItems.has(`${topic.id}:w:${idx}`) : true
+    );
+
   return (
     <div className="flex flex-col gap-5">
       {/* Sub-navigation Toolbar */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0d1324] sm:flex sm:w-auto sm:gap-1.5">
+        <div className="grid w-full grid-cols-4 gap-1 rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0d1324] sm:flex sm:w-auto sm:gap-1.5">
           <button
             type="button"
             onClick={() => {
               stopAll();
               setSubtab("words");
             }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:px-3.5 sm:text-sm ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
               subtab === "words"
                 ? "bg-indigo-600 text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
@@ -154,7 +218,7 @@ export function StudySection({
             <BookText className="hidden h-4 w-4 sm:inline" />
             <span>الكلمات</span>
             <span
-              className={`rounded-md px-1.5 py-0.5 text-[10px] sm:text-[11px] ${
+              className={`hidden rounded-md px-1.5 py-0.5 text-[11px] md:inline ${
                 subtab === "words"
                   ? "bg-white/20 text-white"
                   : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
@@ -170,7 +234,7 @@ export function StudySection({
               stopAll();
               setSubtab("sentences");
             }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:px-3.5 sm:text-sm ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
               subtab === "sentences"
                 ? "bg-indigo-600 text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
@@ -179,7 +243,7 @@ export function StudySection({
             <MessageSquareQuote className="hidden h-4 w-4 sm:inline" />
             <span>الجمل</span>
             <span
-              className={`rounded-md px-1.5 py-0.5 text-[10px] sm:text-[11px] ${
+              className={`hidden rounded-md px-1.5 py-0.5 text-[11px] md:inline ${
                 subtab === "sentences"
                   ? "bg-white/20 text-white"
                   : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
@@ -195,7 +259,7 @@ export function StudySection({
               stopAll();
               setSubtab("flashcards");
             }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:px-3.5 sm:text-sm ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
               subtab === "flashcards"
                 ? "bg-indigo-600 text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
@@ -204,245 +268,347 @@ export function StudySection({
             <Layers className="hidden h-4 w-4 sm:inline" />
             <span>البطاقات</span>
           </button>
-        </div>
 
-        {subtab !== "flashcards" && (
           <button
             type="button"
-            onClick={handleListenAll}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition sm:w-auto cursor-pointer ${
-              isPlayingAll
-                ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                : "border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-[#0d1324] dark:text-slate-200"
+            onClick={() => {
+              stopAll();
+              setSubtab("quiz");
+            }}
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
+              subtab === "quiz"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
             }`}
           >
-            {isPlayingAll ? (
-              <>
-                <Square className="h-3.5 w-3.5 fill-current" />
-                <span>إيقاف الاستماع</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                <span>استمع للكل</span>
-              </>
-            )}
+            <Trophy className="hidden h-4 w-4 sm:inline" />
+            <span>اختبار</span>
           </button>
-        )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {subtab === "words" && (
+            <button
+              type="button"
+              onClick={() => setOnlyFavorites((v) => !v)}
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition sm:flex-none cursor-pointer ${
+                onlyFavorites
+                  ? "border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0d1324] dark:text-slate-300"
+              }`}
+            >
+              <Star className={`h-3.5 w-3.5 ${onlyFavorites ? "fill-current" : ""}`} />
+              <span>المفضلة ({favWordsCount})</span>
+            </button>
+          )}
+
+          {(subtab === "words" || subtab === "sentences") && (
+            <button
+              type="button"
+              onClick={handleListenAll}
+              className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition sm:flex-none cursor-pointer ${
+                isPlayingAll
+                  ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-[#0d1324] dark:text-slate-200"
+              }`}
+            >
+              {isPlayingAll ? (
+                <>
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <span>إيقاف الاستماع</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>استمع للكل</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Words Grid */}
       {subtab === "words" && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {topic.words.map((w, idx) => {
-            const key = `${topic.id}:w:${idx}`;
-            const isLearned = learnedItems.has(key);
-            const isSpeakingWord = activeSpeakId === `word-${idx}`;
-            const isSpeakingEx = activeSpeakId === `ex-${idx}`;
+        <>
+          {displayedWords.length === 0 ? (
+            <div className="pro-card rounded-2xl p-10 text-center text-sm text-slate-500">
+              مفيش كلمات في المفضلة للموقف ده لسه — اضغط على النجمة ⭐ في أي كلمة عشان تحفظها هنا للمراجعة!
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {displayedWords.map(({ w, idx }) => {
+                const key = `${topic.id}:w:${idx}`;
+                const isLearned = learnedItems.has(key);
+                const isFav = favoriteItems.has(key);
+                const isSpeakingWord = activeSpeakId === `word-${idx}`;
+                const isSpeakingEx = activeSpeakId === `ex-${idx}`;
 
-            return (
-              <article
-                key={key}
-                className={`group flex flex-col gap-3 rounded-2xl border p-5 transition-all ${
-                  isSpeakingWord || isSpeakingEx
-                    ? "border-indigo-500 bg-white ring-2 ring-indigo-500/20 dark:bg-[#0d1324]"
-                    : isLearned
-                    ? "border-emerald-500/40 bg-white dark:border-emerald-500/30 dark:bg-[#0d1324]"
-                    : "border-slate-200/90 bg-white hover:border-indigo-400/60 hover:shadow-md dark:border-slate-800/90 dark:bg-[#0d1324] dark:hover:border-indigo-500/40"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3
-                      dir="ltr"
-                      onClick={() => playSingle(`word-${idx}`, w.en)}
-                      className="cursor-pointer text-lg font-extrabold tracking-tight text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
-                    >
-                      {w.en}
-                    </h3>
-                    <span
-                      className="mt-1 inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800/90 dark:text-slate-300"
-                    >
-                      النطق: {w.ipa}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => playSingle(`word-${idx}`, w.en)}
-                    title="استمع لنطق الكلمة"
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition cursor-pointer ${
-                      isSpeakingWord
-                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
-                        : "bg-indigo-500/10 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:text-indigo-400"
+                return (
+                  <article
+                    key={key}
+                    className={`group flex flex-col gap-3 rounded-2xl border p-5 transition-all ${
+                      isSpeakingWord || isSpeakingEx
+                        ? "border-indigo-500 bg-white ring-2 ring-indigo-500/20 dark:bg-[#0d1324]"
+                        : isLearned
+                        ? "border-emerald-500/40 bg-white dark:border-emerald-500/30 dark:bg-[#0d1324]"
+                        : "border-slate-200/90 bg-white hover:border-indigo-400/60 hover:shadow-md dark:border-slate-800/90 dark:bg-[#0d1324] dark:hover:border-indigo-500/40"
                     }`}
                   >
-                    {isSpeakingWord ? (
-                      <span className="sound-wave" aria-hidden="true">
-                        <span />
-                        <span />
-                        <span />
-                      </span>
-                    ) : (
-                      <Volume2 className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3
+                          dir="ltr"
+                          onClick={() => playSingle(`word-${idx}`, w.en)}
+                          className="cursor-pointer text-lg font-extrabold tracking-tight text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
+                        >
+                          {w.en}
+                        </h3>
+                        <span className="mt-1 inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800/90 dark:text-slate-300">
+                          النطق: {w.ipa}
+                        </span>
+                      </div>
 
-                <div
-                  className={`text-base font-bold text-indigo-600 dark:text-indigo-400 ${
-                    !showTranslation ? "translation-blur" : ""
-                  }`}
-                >
-                  {w.ar}
-                </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(key)}
+                          title={isFav ? "إزالة من المفضلة" : "إضافة للمفضلة"}
+                          className={`grid h-9 w-9 place-items-center rounded-xl border transition cursor-pointer ${
+                            isFav
+                              ? "border-amber-400/50 bg-amber-500/15 text-amber-500"
+                              : "border-slate-200/80 bg-slate-50 text-slate-400 hover:text-amber-500 dark:border-slate-800 dark:bg-slate-900"
+                          }`}
+                        >
+                          <Star className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
+                        </button>
 
-                {/* Example Sentence */}
-                <div className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/70 bg-slate-50/90 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900/70">
-                  <div className="flex flex-1 flex-col gap-1">
-                    <p
-                      dir="ltr"
-                      onClick={() => playSingle(`ex-${idx}`, w.example)}
-                      title="اضغط لسماع المثال كامل"
-                      className="cursor-pointer text-xs font-medium leading-relaxed text-slate-700 transition hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-300 sm:text-sm"
-                    >
-                      {w.example}
-                    </p>
-                    <p
-                      className={`text-[11px] text-slate-500 dark:text-slate-400 ${
+                        <button
+                          type="button"
+                          onClick={() => playSingle(`word-${idx}`, w.en)}
+                          title="استمع لنطق الكلمة"
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition cursor-pointer ${
+                            isSpeakingWord
+                              ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
+                              : "bg-indigo-500/10 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:text-indigo-400"
+                          }`}
+                        >
+                          {isSpeakingWord ? (
+                            <span className="sound-wave" aria-hidden="true">
+                              <span />
+                              <span />
+                              <span />
+                            </span>
+                          ) : (
+                            <Volume2 className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`text-base font-bold text-indigo-600 dark:text-indigo-400 ${
                         !showTranslation ? "translation-blur" : ""
                       }`}
                     >
-                      {w.exampleAr}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => playSingle(`ex-${idx}`, w.example)}
-                    title="استمع للمثال كامل"
-                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition cursor-pointer ${
-                      isSpeakingEx
-                        ? "bg-indigo-600 text-white"
-                        : "bg-white text-slate-500 shadow-xs hover:text-indigo-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-indigo-300"
-                    }`}
-                  >
-                    <Volume2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                      {w.ar}
+                    </div>
 
-                <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800/80">
-                  <button
-                    type="button"
-                    onClick={() => onToggleLearned(key)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
-                      isLearned
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                    }`}
-                  >
-                    {isLearned ? (
-                      <>
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>تم الحفظ</span>
-                      </>
-                    ) : (
-                      <>
-                        <Check className="h-3.5 w-3.5 opacity-60" />
-                        <span>تحديد كمحفوظة</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                    {/* Example Sentence */}
+                    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/70 bg-slate-50/90 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+                      <div className="flex flex-1 flex-col gap-1">
+                        <p
+                          dir="ltr"
+                          onClick={() => playSingle(`ex-${idx}`, w.example)}
+                          title="اضغط لسماع المثال كامل"
+                          className="cursor-pointer text-xs font-medium leading-relaxed text-slate-700 transition hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-300 sm:text-sm"
+                        >
+                          {w.example}
+                        </p>
+                        <p
+                          className={`text-[11px] text-slate-500 dark:text-slate-400 ${
+                            !showTranslation ? "translation-blur" : ""
+                          }`}
+                        >
+                          {w.exampleAr}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => playSingle(`ex-${idx}`, w.example)}
+                        title="استمع للمثال كامل"
+                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition cursor-pointer ${
+                          isSpeakingEx
+                            ? "bg-indigo-600 text-white"
+                            : "bg-white text-slate-500 shadow-xs hover:text-indigo-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-indigo-300"
+                        }`}
+                      >
+                        <Volume2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800/80">
+                      <button
+                        type="button"
+                        onClick={() => onToggleLearned(key)}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                          isLearned
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            : "text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        }`}
+                      >
+                        {isLearned ? (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>تم الحفظ</span>
+                          </>
+                        ) : (
+                          <>
+                            <Check className="h-3.5 w-3.5 opacity-60" />
+                            <span>تحديد كمحفوظة</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
-      {/* Daily Sentences List */}
+      {/* Daily Sentences List with Mic Check */}
       {subtab === "sentences" && (
         <div className="flex flex-col gap-3">
           {topic.sentences.map((s, idx) => {
             const key = `${topic.id}:s:${idx}`;
             const isLearned = learnedItems.has(key);
             const isSpeaking = activeSpeakId === `sent-${idx}`;
+            const isListening = listeningSentIdx === idx;
+            const pronResult = sentPronResults[idx];
 
             return (
               <article
                 key={key}
-                className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 transition-all dark:bg-[#0d1324] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5 ${
-                  isSpeaking
+                className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 transition-all dark:bg-[#0d1324] sm:p-5 ${
+                  isSpeaking || isListening
                     ? "border-indigo-500 ring-2 ring-indigo-500/20"
                     : isLearned
                     ? "border-emerald-500/40 border-r-4 border-r-emerald-500"
                     : "border-slate-200/90 hover:border-indigo-400/50 dark:border-slate-800/90"
                 }`}
               >
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <div className="flex items-center gap-2">
-                    <span
-                      dir="ltr"
-                      className="rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400"
-                    >
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                      {s.tag}
-                    </span>
-                  </div>
-                  <div
-                    dir="ltr"
-                    onClick={() => playSingle(`sent-${idx}`, s.en)}
-                    title="اضغط لسماع الجملة كاملة"
-                    className="cursor-pointer text-base font-bold text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-300 sm:text-lg"
-                  >
-                    {s.en}
-                  </div>
-                  <div
-                    className={`text-sm text-slate-500 dark:text-slate-400 ${
-                      !showTranslation ? "translation-blur" : ""
-                    }`}
-                  >
-                    {s.ar}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800/80 sm:border-t-0 sm:pt-0">
-                  <button
-                    type="button"
-                    onClick={() => playSingle(`sent-${idx}`, s.en)}
-                    title="استمع للجملة كاملة"
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
-                      isSpeaking
-                        ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/25"
-                        : "bg-indigo-500/10 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:text-indigo-300"
-                    }`}
-                  >
-                    {isSpeaking ? (
-                      <span className="sound-wave" aria-hidden="true">
-                        <span />
-                        <span />
-                        <span />
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        dir="ltr"
+                        className="rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400"
+                      >
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
-                    ) : (
-                      <Volume2 className="h-4 w-4" />
-                    )}
-                    <span>{isSpeaking ? "جاري النطق" : "استمع"}</span>
-                  </button>
+                      <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        {s.tag}
+                      </span>
+                    </div>
+                    <div
+                      dir="ltr"
+                      onClick={() => playSingle(`sent-${idx}`, s.en)}
+                      title="اضغط لسماع الجملة كاملة"
+                      className="cursor-pointer text-base font-bold text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-300 sm:text-lg"
+                    >
+                      {s.en}
+                    </div>
+                    <div
+                      className={`text-sm text-slate-500 dark:text-slate-400 ${
+                        !showTranslation ? "translation-blur" : ""
+                      }`}
+                    >
+                      {s.ar}
+                    </div>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onToggleLearned(key)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
-                      isLearned
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-                    }`}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>{isLearned ? "محفوظة" : "حفظ"}</span>
-                  </button>
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800/80 sm:border-t-0 sm:pt-0">
+                    <button
+                      type="button"
+                      onClick={() => handleMicCheckSentence(idx, s.en)}
+                      title="جرّب تنطق الجملة بالميكروفون"
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                        isListening
+                          ? "animate-pulse bg-rose-600 text-white shadow-md shadow-rose-500/30"
+                          : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                      }`}
+                    >
+                      <Mic className="h-3.5 w-3.5" />
+                      <span>{isListening ? "تكلم الآن..." : "انطقها"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => playSingle(`sent-${idx}`, s.en)}
+                      title="استمع للجملة كاملة"
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                        isSpeaking
+                          ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/25"
+                          : "bg-indigo-500/10 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:text-indigo-300"
+                      }`}
+                    >
+                      {isSpeaking ? (
+                        <span className="sound-wave" aria-hidden="true">
+                          <span />
+                          <span />
+                          <span />
+                        </span>
+                      ) : (
+                        <Volume2 className="h-4 w-4" />
+                      )}
+                      <span>{isSpeaking ? "جاري النطق" : "استمع"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleLearned(key)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                        isLearned
+                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>{isLearned ? "محفوظة" : "حفظ"}</span>
+                    </button>
+                  </div>
                 </div>
+
+                {/* Mic Pronunciation Feedback */}
+                {pronResult && (
+                  <div className="animate-pop-in flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/70">
+                    <div dir="ltr" className="flex flex-wrap gap-1.5 font-bold">
+                      {pronResult.words.map((wr, wi) => (
+                        <span
+                          key={wi}
+                          className={
+                            wr.matched
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-rose-500 underline decoration-wavy"
+                          }
+                        >
+                          {wr.word}
+                        </span>
+                      ))}
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                        pronResult.accuracy >= 75
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                      }`}
+                    >
+                      دقة النطق: {pronResult.accuracy}%
+                    </span>
+                  </div>
+                )}
               </article>
             );
           })}
@@ -468,7 +634,6 @@ export function StudySection({
             </button>
           </div>
 
-          {/* Progress Bar */}
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
             <div
               className="h-full rounded-full bg-indigo-600 transition-all duration-300"
@@ -506,9 +671,7 @@ export function StudySection({
                 >
                   {currentCard.en}
                 </div>
-                <div
-                  className="rounded-lg bg-slate-100 px-3.5 py-1 text-sm font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                >
+                <div className="rounded-lg bg-slate-100 px-3.5 py-1 text-sm font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   النطق: {currentCard.ipa}
                 </div>
                 <button
@@ -600,6 +763,19 @@ export function StudySection({
             </button>
           </div>
         </div>
+      )}
+
+      {/* Interactive Quiz & Sentence Builder */}
+      {subtab === "quiz" && (
+        <QuizPanel
+          topic={topic}
+          speechRate={speechRate}
+          accent={accent}
+          onQuizComplete={(score, total) => {
+            onActivityCompleted(2);
+            onToast(`أكملت الاختبار بنتيجة ${score}/${total} 🏆`);
+          }}
+        />
       )}
     </div>
   );

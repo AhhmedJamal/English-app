@@ -6,11 +6,13 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Flame,
   Gauge,
   Menu,
   MessageSquareText,
   MessagesSquare,
   Moon,
+  Plus,
   Search,
   Sparkles,
   Sun,
@@ -19,62 +21,108 @@ import {
   X,
 } from "lucide-react";
 import { SCENARIOS, Scenario } from "@/data/scenarios";
-import { stopSpeech } from "@/lib/speech";
+import { AccentType, stopSpeech } from "@/lib/speech";
 import { StudySection } from "./StudySection";
 import { ChatRoleplaySection } from "./ChatRoleplaySection";
+import { CustomScenarioModal } from "./CustomScenarioModal";
 
-const STORAGE_KEY = "speakdaily_next_v1";
+const STORAGE_KEY = "speakdaily_next_v2";
+const DAILY_GOAL_TARGET = 5;
 
 interface SavedPrefs {
   showTranslation?: boolean;
   speechRate?: number;
+  accent?: AccentType;
   theme?: "light" | "dark";
   learnedItems?: string[];
-  completedChats?: string[];
-  playerNameA?: string;
-  playerNameB?: string;
+  favoriteItems?: string[];
+  customScenarios?: Scenario[];
+  streakCount?: number;
+  lastActiveDate?: string;
+  todayPoints?: number;
 }
 
 type LevelFilter = "الكل" | "مبتدئ" | "متوسط" | "متقدم";
 
+function getTodayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+}
+
 export function SpeakDailyApp() {
+  const [customScenarios, setCustomScenarios] = useState<Scenario[]>([]);
   const [topicId, setTopicId] = useState<string>(SCENARIOS[0].id);
   const [section, setSection] = useState<"study" | "chat">("study");
   const [showTranslation, setShowTranslation] = useState(true);
   const [speechRate, setSpeechRate] = useState(0.95);
+  const [accent, setAccent] = useState<AccentType>("en-US");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [searchQuery, setSearchQuery] = useState("");
   const [levelFilter, setLevelFilter] = useState<LevelFilter>("الكل");
   const [learnedItems, setLearnedItems] = useState<Set<string>>(new Set());
-  const [completedChats, setCompletedChats] = useState<Set<string>>(new Set());
-  const [playerNameA, setPlayerNameA] = useState("اللاعب 1");
-  const [playerNameB, setPlayerNameB] = useState("اللاعب 2");
+  const [favoriteItems, setFavoriteItems] = useState<Set<string>>(new Set());
+  const [streakCount, setStreakCount] = useState(1);
+  const [lastActiveDate, setLastActiveDate] = useState("");
+  const [todayPoints, setTodayPoints] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
+
+  const allScenarios = useMemo(
+    () => [...customScenarios, ...SCENARIOS],
+    [customScenarios]
+  );
 
   useEffect(() => {
+    const today = getTodayStr();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("speakdaily_next_v1");
       if (raw) {
         const parsed: SavedPrefs = JSON.parse(raw);
         if (typeof parsed.showTranslation === "boolean")
           setShowTranslation(parsed.showTranslation);
         if (typeof parsed.speechRate === "number")
           setSpeechRate(parsed.speechRate);
+        if (parsed.accent === "en-US" || parsed.accent === "en-GB")
+          setAccent(parsed.accent);
         if (parsed.theme === "dark" || parsed.theme === "light")
           setTheme(parsed.theme);
         if (Array.isArray(parsed.learnedItems))
           setLearnedItems(new Set(parsed.learnedItems));
-        if (Array.isArray(parsed.completedChats))
-          setCompletedChats(new Set(parsed.completedChats));
-        if (typeof parsed.playerNameA === "string")
-          setPlayerNameA(parsed.playerNameA);
-        if (typeof parsed.playerNameB === "string")
-          setPlayerNameB(parsed.playerNameB);
+        if (Array.isArray(parsed.favoriteItems))
+          setFavoriteItems(new Set(parsed.favoriteItems));
+        if (Array.isArray(parsed.customScenarios))
+          setCustomScenarios(parsed.customScenarios);
+
+        const savedDate = parsed.lastActiveDate || "";
+        if (savedDate === today) {
+          setStreakCount(parsed.streakCount || 1);
+          setTodayPoints(parsed.todayPoints || 0);
+        } else {
+          // Check if yesterday
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          const yStr = `${yesterday.getFullYear()}-${String(
+            yesterday.getMonth() + 1
+          ).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+          setStreakCount(savedDate === yStr ? (parsed.streakCount || 1) + 1 : 1);
+          setTodayPoints(0);
+        }
+        setLastActiveDate(today);
+      } else {
+        setLastActiveDate(today);
+      }
+
+      // If URL has ?room=, open chat tab automatically
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("room")) {
+        setSection("chat");
       }
     } catch {
-      // ignore storage errors
+      setLastActiveDate(today);
     }
     setHydrated(true);
   }, []);
@@ -88,11 +136,14 @@ export function SpeakDailyApp() {
         JSON.stringify({
           showTranslation,
           speechRate,
+          accent,
           theme,
           learnedItems: Array.from(learnedItems),
-          completedChats: Array.from(completedChats),
-          playerNameA,
-          playerNameB,
+          favoriteItems: Array.from(favoriteItems),
+          customScenarios,
+          streakCount,
+          lastActiveDate: lastActiveDate || getTodayStr(),
+          todayPoints,
         })
       );
     } catch {
@@ -102,20 +153,18 @@ export function SpeakDailyApp() {
     hydrated,
     showTranslation,
     speechRate,
+    accent,
     theme,
     learnedItems,
-    completedChats,
-    playerNameA,
-    playerNameB,
+    favoriteItems,
+    customScenarios,
+    streakCount,
+    lastActiveDate,
+    todayPoints,
   ]);
 
-  // Lock body scroll when mobile drawer is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -125,18 +174,28 @@ export function SpeakDailyApp() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2400);
+    const t = setTimeout(() => setToast(null), 2600);
     return () => clearTimeout(t);
   }, [toast]);
 
+  const recordActivity = (points = 1) => {
+    setTodayPoints((prev) => {
+      const next = prev + points;
+      if (prev < DAILY_GOAL_TARGET && next >= DAILY_GOAL_TARGET) {
+        showToast("🔥 مبروك! حققت هدفك اليومي بالكامل!");
+      }
+      return next;
+    });
+  };
+
   const topic = useMemo(
-    () => SCENARIOS.find((s) => s.id === topicId) || SCENARIOS[0],
-    [topicId]
+    () => allScenarios.find((s) => s.id === topicId) || allScenarios[0],
+    [topicId, allScenarios]
   );
 
   const filteredScenarios = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return SCENARIOS.filter((t) => {
+    return allScenarios.filter((t) => {
       if (levelFilter !== "الكل" && t.level !== levelFilter) return false;
       if (!q) return true;
       const inMeta =
@@ -153,7 +212,7 @@ export function SpeakDailyApp() {
       );
       return inMeta || inWords || inSentences;
     });
-  }, [searchQuery, levelFilter]);
+  }, [searchQuery, levelFilter, allScenarios]);
 
   const getTopicProgress = (t: Scenario) => {
     const total = t.words.length + t.sentences.length;
@@ -170,7 +229,7 @@ export function SpeakDailyApp() {
   const overallStats = useMemo(() => {
     let total = 0;
     let done = 0;
-    SCENARIOS.forEach((t) => {
+    allScenarios.forEach((t) => {
       const p = getTopicProgress(t);
       total += p.total;
       done += p.done;
@@ -180,9 +239,13 @@ export function SpeakDailyApp() {
       total,
       pct: total ? Math.round((done / total) * 100) : 0,
     };
-  }, [learnedItems]);
+  }, [learnedItems, allScenarios]);
 
   const topicProg = getTopicProgress(topic);
+  const dailyGoalPct = Math.min(
+    100,
+    Math.round((todayPoints / DAILY_GOAL_TARGET) * 100)
+  );
 
   const handleToggleLearned = (key: string) => {
     setLearnedItems((prev) => {
@@ -191,10 +254,32 @@ export function SpeakDailyApp() {
         next.delete(key);
       } else {
         next.add(key);
+        recordActivity(1);
         showToast("أحسنت! تم حفظها في تقدمك");
       }
       return next;
     });
+  };
+
+  const handleToggleFavorite = (key: string) => {
+    setFavoriteItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+        showToast("تمت الإزالة من المفضلة");
+      } else {
+        next.add(key);
+        showToast("تمت الإضافة للمفضلة ⭐");
+      }
+      return next;
+    });
+  };
+
+  const handleAddCustomScenario = (newScenario: Scenario) => {
+    setCustomScenarios((prev) => [newScenario, ...prev]);
+    setTopicId(newScenario.id);
+    setSection("chat");
+    showToast(`تمت إضافة محادثة "${newScenario.titleAr}" بنجاح ✨`);
   };
 
   const handleSelectTopic = (id: string) => {
@@ -205,14 +290,10 @@ export function SpeakDailyApp() {
 
   const handleNextTopic = () => {
     stopSpeech();
-    const idx = SCENARIOS.findIndex((s) => s.id === topicId);
-    const next = SCENARIOS[(idx + 1) % SCENARIOS.length];
+    const idx = allScenarios.findIndex((s) => s.id === topicId);
+    const next = allScenarios[(idx + 1) % allScenarios.length];
     setTopicId(next.id);
     showToast(`انتقلت إلى: ${next.titleAr}`);
-  };
-
-  const handleCompleteChat = (id: string) => {
-    setCompletedChats((prev) => new Set(prev).add(id));
   };
 
   const levelBadgeColor = (level: string) => {
@@ -225,30 +306,46 @@ export function SpeakDailyApp() {
 
   const renderSidebarContent = () => (
     <>
-      {/* Overall Progress Card */}
+      {/* Streak + Daily Goal Card */}
       <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
         <div className="mb-2 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-            <Trophy className="h-3.5 w-3.5 text-amber-500" />
-            <span>تقدمك العام</span>
+          <div className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-extrabold text-amber-600 dark:text-amber-400">
+            <Flame className="h-3.5 w-3.5 fill-current" />
+            <span>{streakCount} يوم متتالي</span>
           </div>
-          <span className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
-            {overallStats.pct}%
-          </span>
+          <div className="flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <Trophy className="h-3.5 w-3.5 text-indigo-500" />
+            <span>
+              هدف اليوم: {Math.min(todayPoints, DAILY_GOAL_TARGET)}/{DAILY_GOAL_TARGET}
+            </span>
+          </div>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500"
-            style={{ width: `${overallStats.pct}%` }}
+            className="h-full rounded-full bg-gradient-to-r from-amber-500 via-indigo-500 to-emerald-500 transition-all duration-500"
+            style={{ width: `${dailyGoalPct}%` }}
           />
         </div>
-        <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>التقدم الكلي: {overallStats.pct}%</span>
           <span>
-            {overallStats.done} / {overallStats.total} محفوظ
+            {overallStats.done} / {overallStats.total}
           </span>
-          <span>{completedChats.size} محادثات مكتملة</span>
         </div>
       </div>
+
+      {/* Add Custom Conversation CTA */}
+      <button
+        type="button"
+        onClick={() => {
+          setMobileMenuOpen(false);
+          setCustomModalOpen(true);
+        }}
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400/70 bg-indigo-500/5 py-2 text-xs font-extrabold text-indigo-600 transition hover:bg-indigo-500/15 dark:text-indigo-300 cursor-pointer"
+      >
+        <Plus className="h-4 w-4" />
+        <span>أضف محادثة خاصة بك</span>
+      </button>
 
       {/* Search */}
       <div className="relative flex items-center">
@@ -289,7 +386,6 @@ export function SpeakDailyApp() {
         ) : (
           filteredScenarios.map((t) => {
             const prog = getTopicProgress(t);
-            const chatDone = completedChats.has(t.id);
             const active = t.id === topic.id;
             return (
               <button
@@ -322,9 +418,6 @@ export function SpeakDailyApp() {
                     >
                       {t.titleAr}
                     </span>
-                    {chatDone && (
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                    )}
                   </div>
                   <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                     <span dir="ltr" className="truncate">
@@ -354,10 +447,9 @@ export function SpeakDailyApp() {
       {/* Pro Responsive Sticky Topbar */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#0b1020]/90">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-3 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-3">
-          {/* Row 1 on Mobile: Menu Button + Brand + Utility Controls */}
+          {/* Row 1 on Mobile */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              {/* Mobile Topics Drawer Trigger */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
@@ -365,7 +457,6 @@ export function SpeakDailyApp() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-700 transition hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 lg:hidden cursor-pointer"
               >
                 <Menu className="h-4 w-4" />
-                <span className="hidden xs:inline">المواقف</span>
               </button>
 
               <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-cyan-500 text-white shadow-md shadow-indigo-500/25 sm:h-10 sm:w-10">
@@ -386,49 +477,33 @@ export function SpeakDailyApp() {
               </div>
             </div>
 
-            {/* Utility Controls (Always accessible on Row 1 on Mobile, Right on Desktop) */}
+            {/* Mobile Utility Controls */}
             <div className="flex items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  const next: AccentType = accent === "en-US" ? "en-GB" : "en-US";
+                  setAccent(next);
+                  showToast(next === "en-US" ? "اللكنة الأمريكية 🇺🇸" : "اللكنة البريطانية 🇬🇧");
+                }}
+                title="تبديل اللكنة (أمريكي / بريطاني)"
+                className="grid h-9 place-items-center rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold dark:border-slate-800 dark:bg-slate-900 cursor-pointer"
+              >
+                {accent === "en-US" ? "🇺🇸" : "🇬🇧"}
+              </button>
+
               <button
                 type="button"
                 onClick={() => setShowTranslation((v) => !v)}
                 aria-label="إظهار أو إخفاء الترجمة"
-                title={showTranslation ? "إخفاء الترجمة" : "إظهار الترجمة"}
                 className={`grid h-9 w-9 place-items-center rounded-xl border transition cursor-pointer ${
                   showTranslation
                     ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"
                     : "border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
                 }`}
               >
-                {showTranslation ? (
-                  <Eye className="h-4 w-4" />
-                ) : (
-                  <EyeOff className="h-4 w-4" />
-                )}
+                {showTranslation ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
               </button>
-
-              <div className="flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2 text-xs dark:border-slate-800 dark:bg-slate-900">
-                <Gauge className="h-3.5 w-3.5 text-indigo-500" />
-                <select
-                  value={speechRate}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value);
-                    setSpeechRate(val);
-                    showToast(`سرعة النطق: ${val}x`);
-                  }}
-                  aria-label="سرعة النطق"
-                  className="bg-transparent text-[11px] font-bold text-slate-700 outline-none dark:text-slate-200 cursor-pointer"
-                >
-                  <option value={0.75} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                    0.75x
-                  </option>
-                  <option value={0.95} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                    1.0x
-                  </option>
-                  <option value={1.15} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
-                    1.2x
-                  </option>
-                </select>
-              </div>
 
               <button
                 type="button"
@@ -436,16 +511,12 @@ export function SpeakDailyApp() {
                 aria-label="تغيير المظهر"
                 className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 cursor-pointer"
               >
-                {theme === "dark" ? (
-                  <Sun className="h-4 w-4" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
             </div>
           </div>
 
-          {/* Segmented Main Navigation (Full width 2-col on mobile, centered on desktop) */}
+          {/* Segmented Main Navigation */}
           <nav
             role="tablist"
             aria-label="أقسام المنصة"
@@ -489,6 +560,22 @@ export function SpeakDailyApp() {
 
           {/* Desktop Utility Controls */}
           <div className="hidden items-center gap-2 lg:flex">
+            {/* US / UK Accent Switcher */}
+            <button
+              type="button"
+              onClick={() => {
+                const next: AccentType = accent === "en-US" ? "en-GB" : "en-US";
+                setAccent(next);
+                showToast(
+                  next === "en-US" ? "تم التبديل للكنة الأمريكية 🇺🇸" : "تم التبديل للكنة البريطانية 🇬🇧"
+                );
+              }}
+              title="تبديل اللكنة (أمريكي / بريطاني)"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 cursor-pointer"
+            >
+              <span>{accent === "en-US" ? "🇺🇸 US" : "🇬🇧 UK"}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setShowTranslation((v) => !v)}
@@ -498,11 +585,7 @@ export function SpeakDailyApp() {
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
               }`}
             >
-              {showTranslation ? (
-                <Eye className="h-3.5 w-3.5" />
-              ) : (
-                <EyeOff className="h-3.5 w-3.5" />
-              )}
+              {showTranslation ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
               <span>{showTranslation ? "الترجمة ظاهرة" : "الترجمة مخفية"}</span>
             </button>
 
@@ -534,20 +617,15 @@ export function SpeakDailyApp() {
               type="button"
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
               aria-label="تغيير المظهر"
-              title="تغيير المظهر"
               className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-amber-300 cursor-pointer"
             >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Slide-Over Drawer for Topics */}
+      {/* Mobile Slide-Over Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -559,7 +637,7 @@ export function SpeakDailyApp() {
               <div className="flex items-center gap-2">
                 <MessageSquareText className="h-4 w-4 text-indigo-500" />
                 <h2 className="text-sm font-extrabold">
-                  المواقف اليومية ({SCENARIOS.length})
+                  المواقف اليومية ({allScenarios.length})
                 </h2>
               </div>
               <button
@@ -585,9 +663,9 @@ export function SpeakDailyApp() {
 
         {/* Main Workspace */}
         <main className="flex min-w-0 flex-col gap-4 sm:gap-5">
-          {/* Mobile Quick Topic Strip (Horizontal Swipe) */}
+          {/* Mobile Quick Topic Strip */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden">
-            {SCENARIOS.map((t) => {
+            {allScenarios.map((t) => {
               const active = t.id === topic.id;
               return (
                 <button
@@ -607,9 +685,8 @@ export function SpeakDailyApp() {
             })}
           </div>
 
-          {/* Pro Hero Banner with Dynamic Scenario Accent & Progress Ring */}
+          {/* Pro Hero Banner */}
           <section className="pro-card relative overflow-hidden rounded-2xl p-4 sm:p-6">
-            {/* Dynamic ambient corner glow based on scenario color */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full opacity-15 blur-3xl dark:opacity-25"
@@ -653,7 +730,6 @@ export function SpeakDailyApp() {
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between xl:justify-end">
-                {/* Circular Mastery Ring + Stats */}
                 <div className="flex items-center gap-3">
                   <div className="relative grid h-12 w-12 shrink-0 place-items-center">
                     <svg className="h-12 w-12 -rotate-90" viewBox="0 0 44 44">
@@ -730,8 +806,12 @@ export function SpeakDailyApp() {
               topic={topic}
               showTranslation={showTranslation}
               speechRate={speechRate}
+              accent={accent}
               learnedItems={learnedItems}
+              favoriteItems={favoriteItems}
               onToggleLearned={handleToggleLearned}
+              onToggleFavorite={handleToggleFavorite}
+              onActivityCompleted={recordActivity}
               onToast={showToast}
             />
           ) : (
@@ -739,11 +819,23 @@ export function SpeakDailyApp() {
               topic={topic}
               showTranslation={showTranslation}
               speechRate={speechRate}
+              accent={accent}
+              onSelectTopic={handleSelectTopic}
               onNextTopic={handleNextTopic}
+              onActivityCompleted={recordActivity}
+              onToast={showToast}
             />
           )}
         </main>
       </div>
+
+      {/* Custom Scenario Modal */}
+      {customModalOpen && (
+        <CustomScenarioModal
+          onClose={() => setCustomModalOpen(false)}
+          onSave={handleAddCustomScenario}
+        />
+      )}
 
       {/* Pro Toast */}
       {toast && (

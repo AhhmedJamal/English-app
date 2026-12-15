@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -14,10 +14,21 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#4f46e5",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: "SpeakDaily | منصة المحادثات اليومية بالإنجليزية",
   description:
-    "منصة تفاعلية لتعلم أهم المحادثات اليومية بالإنجليزية: كلمات وجمل مع نطق صوتي لكل كلمة، ومحادثات شات بتقمص الأدوار مع صديق أو بمفردك.",
+    "منصة تفاعلية لتعلم أهم المحادثات اليومية بالإنجليزية: كلمات وجمل مع نطق صوتي أمريكي وبريطاني، اختبار النطق بالميكروفون، وغرف تدريب أونلاين.",
+  manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
