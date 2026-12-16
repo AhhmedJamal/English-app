@@ -376,19 +376,27 @@ export function ChatRoleplaySection({
       )}
 
       {/* Clean Modern Messaging Container */}
-      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#141414]">
-        {/* Quiet Header Toolbar */}
-        <div className="flex flex-col gap-3 border-b border-neutral-200 px-4 py-3.5 dark:border-neutral-800 sm:px-5">
+      <div className="card-surface overflow-hidden rounded-2xl">
+        {/* Refined Chat Header Toolbar */}
+        <div className="flex flex-col gap-3 border-b border-slate-200/80 px-4 py-3.5 dark:border-slate-800 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs text-neutral-500">
-              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
-                {topic.roles.A.nameAr}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                <span className="grid h-4 w-4 place-items-center rounded-full bg-slate-200 text-[9px] font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-100">
+                  {getInitial(topic.roles.A.name, "A")}
+                </span>
+                <span>{topic.roles.A.nameAr}</span>
               </span>
-              <span>·</span>
-              <span className="font-semibold text-blue-600 dark:text-blue-400">
-                {topic.roles.B.nameAr}
+              <span className="text-slate-300 dark:text-slate-700">×</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/70 px-2.5 py-1 font-bold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
+                <span className="grid h-4 w-4 place-items-center rounded-full bg-blue-600 text-[9px] font-bold text-white">
+                  {getInitial(topic.roles.B.name, "B")}
+                </span>
+                <span>{topic.roles.B.nameAr}</span>
               </span>
-              <span className="text-neutral-400">({total} رسائل)</span>
+              <span className="text-[11px] font-medium text-slate-400">
+                ({total} رسالة)
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -482,8 +490,8 @@ export function ChatRoleplaySection({
           </div>
         </div>
 
-        {/* Clean Solid Messaging Feed */}
-        <div className="flex max-h-[65vh] min-h-[380px] flex-col gap-4 overflow-y-auto bg-neutral-50/70 p-4 dark:bg-[#0d0d0d] sm:max-h-[620px] sm:p-6">
+        {/* Clean Messaging Feed */}
+        <div className="flex max-h-[65vh] min-h-[380px] flex-col gap-4 overflow-y-auto bg-[#f6f7fa] p-4 dark:bg-[#0d1016] sm:max-h-[620px] sm:p-6">
           {topic.dialogue.map((msg, i) => {
             const role = topic.roles[msg.speaker];
             const isSpeaking = speakingMsgIdx === i;
@@ -522,26 +530,37 @@ export function ChatRoleplaySection({
 
                 {/* Message Bubble */}
                 <div
-                  className={`flex flex-col gap-2 rounded-2xl border px-4 py-3 transition ${
+                  className={`flex flex-col gap-2 rounded-2xl border px-4 py-3.5 shadow-2xs transition ${
                     msg.speaker === "A"
-                      ? "rounded-tr-sm border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#161616]"
-                      : "rounded-tl-sm border-blue-200/80 bg-blue-50/60 dark:border-blue-900/60 dark:bg-blue-950/25"
+                      ? "rounded-tr-sm border-slate-200/90 bg-white dark:border-slate-800 dark:bg-[#151921]"
+                      : "rounded-tl-sm border-blue-200/80 bg-[#eff6ff] dark:border-blue-900/50 dark:bg-[#131f38]"
                   } ${
                     isSpeaking || isListening || isRecording || isRoomActive
-                      ? "ring-2 ring-blue-500/70"
+                      ? "ring-2 ring-blue-500/80 shadow-md"
                       : ""
                   }`}
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <span
-                      className={`text-[11px] font-semibold ${
-                        msg.speaker === "A"
-                          ? "text-neutral-500 dark:text-neutral-400"
-                          : "text-blue-600 dark:text-blue-400"
-                      }`}
-                    >
-                      {role.nameAr}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`text-[11px] font-bold ${
+                          msg.speaker === "A"
+                            ? "text-slate-600 dark:text-slate-300"
+                            : "text-blue-700 dark:text-blue-400"
+                        }`}
+                      >
+                        {role.nameAr}
+                      </span>
+                      <span dir="ltr" className="font-mono text-[10px] text-slate-400">
+                        #{i + 1}
+                      </span>
+                      {isRecording && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-bold text-red-600 dark:text-red-400">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" />
+                          <span>جاري التسجيل</span>
+                        </span>
+                      )}
+                    </div>
 
                     {/* Quiet Compact Icon Controls */}
                     <div className="flex items-center gap-0.5">

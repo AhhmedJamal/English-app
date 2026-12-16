@@ -4,10 +4,12 @@ import React, { useMemo, useState } from "react";
 import {
   ArrowUpLeft,
   BookOpen,
+  Flame,
   MessageSquare,
   Plus,
   Search,
   Volume2,
+  Zap,
 } from "lucide-react";
 import { Scenario } from "@/data/scenarios";
 import {
@@ -79,80 +81,107 @@ export function ExploreDashboard({
     return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
   };
 
+  const levelDotColor = (lvl: string) => {
+    if (lvl === "مبتدئ") return "bg-emerald-500";
+    if (lvl === "متوسط") return "bg-amber-500";
+    return "bg-violet-500";
+  };
+
+  const dailyPct = Math.min(100, Math.round((todayPoints / dailyGoalTarget) * 100));
+
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
-      {/* Clean Editorial Header + Quiet Stats Strip */}
-      <div className="flex flex-col justify-between gap-6 border-b border-neutral-200 pb-6 dark:border-neutral-800 md:flex-row md:items-end">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-7">
+      {/* Editorial Header + Tactile Progress Summary */}
+      <div className="flex flex-col justify-between gap-5 border-b border-slate-200/80 pb-6 dark:border-slate-800/80 lg:flex-row lg:items-end">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl">
             المواقف اليومية
           </h1>
-          <p className="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
-            تعلّم الجمل الأساسية وتدرّب على المحادثة بصوتك أو مع صديق.
+          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+            اختر موقفاً حقيقياً، راجع كلماته وجمله، ثم تدرّب على المحادثة بصوتك.
           </p>
         </div>
 
-        {/* Minimal inline metrics — no heavy cards */}
-        <div className="flex flex-wrap items-center gap-6 text-sm">
-          <div>
-            <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-              المستوى
+        {/* Refined Metric Cards Row */}
+        <div className="grid grid-cols-3 gap-2.5 sm:flex sm:items-center sm:gap-3">
+          <div className="card-surface flex items-center gap-2.5 rounded-xl px-3.5 py-2.5">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
+              <Flame className="h-4 w-4" />
             </div>
-            <div className="mt-0.5 font-semibold text-neutral-900 dark:text-neutral-100">
-              {rank.title}
-            </div>
-          </div>
-          <div className="h-7 w-px bg-neutral-200 dark:bg-neutral-800" />
-          <div>
-            <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-              السلسلة
-            </div>
-            <div className="mt-0.5 font-semibold text-neutral-900 dark:text-neutral-100">
-              {streakCount} يوم
+            <div>
+              <div className="text-[10px] font-medium text-slate-400">السلسلة</div>
+              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+                {streakCount} يوم
+              </div>
             </div>
           </div>
-          <div className="h-7 w-px bg-neutral-200 dark:bg-neutral-800" />
-          <div>
-            <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-              هدف اليوم
+
+          <div className="card-surface flex items-center gap-2.5 rounded-xl px-3.5 py-2.5">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+              <Zap className="h-4 w-4" />
             </div>
-            <div className="mt-0.5 font-semibold text-neutral-900 dark:text-neutral-100">
-              {Math.min(todayPoints, dailyGoalTarget)} / {dailyGoalTarget}
+            <div>
+              <div className="text-[10px] font-medium text-slate-400">{rank.title}</div>
+              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+                {xp} XP
+              </div>
             </div>
           </div>
-          <div className="h-7 w-px bg-neutral-200 dark:bg-neutral-800" />
-          <div>
-            <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-              النقاط
+
+          <div className="card-surface flex min-w-[115px] flex-col justify-center gap-1.5 rounded-xl px-3.5 py-2.5 sm:min-w-[140px]">
+            <div className="flex items-center justify-between text-[10px] font-semibold">
+              <span className="text-slate-400">هدف اليوم</span>
+              <span className="text-slate-700 dark:text-slate-200">
+                {Math.min(todayPoints, dailyGoalTarget)}/{dailyGoalTarget}
+              </span>
             </div>
-            <div className="mt-0.5 font-semibold text-blue-600 dark:text-blue-400">
-              {xp} XP
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div
+                className="h-full rounded-full bg-blue-600 transition-all duration-500"
+                style={{ width: `${dailyPct}%` }}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Word of the Day — Refined Horizontal Editorial Strip */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-[#141414] md:flex-row md:items-center">
-        <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
-            كلمة اليوم
-          </span>
-          <div className="flex flex-wrap items-baseline gap-3">
+      {/* Word of the Day — Crafted Editorial Strip with Crisp Accent Border */}
+      <div className="card-surface flex flex-col justify-between gap-4 rounded-2xl border-r-[3px] border-r-blue-600 p-5 md:flex-row md:items-center">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-400">
+              كلمة اليوم
+            </span>
+            <span className="text-xs text-slate-400">·</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {wotd.scenario.titleAr}
+            </span>
+          </div>
+
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-2.5">
             <span
               dir="ltr"
-              className="text-xl font-bold text-neutral-900 dark:text-neutral-50"
+              className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50"
             >
               {wotd.word.en}
             </span>
-            <span className="text-xs text-neutral-400">({wotd.word.ipa})</span>
-            <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-              — {wotd.word.ar}
+            <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+              {wotd.word.ipa}
+            </span>
+            <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
+              {wotd.word.ar}
             </span>
           </div>
-          <p dir="ltr" className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-            {wotd.word.example}
-          </p>
+
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+            <span dir="ltr" className="font-medium text-slate-700 dark:text-slate-300">
+              {wotd.word.example}
+            </span>
+            <span className="text-slate-300 dark:text-slate-700">—</span>
+            <span className="text-slate-500 dark:text-slate-400">
+              {wotd.word.exampleAr}
+            </span>
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -164,47 +193,47 @@ export function ExploreDashboard({
                 accent,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white cursor-pointer"
           >
             <Volume2 className="h-3.5 w-3.5" />
-            <span>استمع</span>
+            <span>استمع للنطق</span>
           </button>
           <button
             type="button"
             onClick={() => onOpenScenario(wotd.scenario.id, "study")}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
           >
-            <span>{wotd.scenario.titleAr}</span>
+            <span>افتح الموقف</span>
             <ArrowUpLeft className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Clean Filter & Search Toolbar */}
+      {/* Filter & Search Bar */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ابحث عن موقف..."
-              className="w-full rounded-lg border border-neutral-200 bg-white py-2 pr-9 pl-3 text-xs outline-none transition focus:border-neutral-400 dark:border-neutral-800 dark:bg-[#141414] dark:focus:border-neutral-600"
+              className="w-full rounded-xl border border-slate-200/90 bg-white py-2 pr-9 pl-3 text-xs font-medium shadow-2xs outline-none transition focus:border-blue-500 dark:border-slate-800 dark:bg-[#13161c] dark:focus:border-blue-500"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-neutral-200 bg-white p-0.5 dark:border-neutral-800 dark:bg-[#141414]">
+            <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-0.5 shadow-2xs dark:border-slate-800 dark:bg-[#13161c]">
               {(["الكل", "مبتدئ", "متوسط", "متقدم"] as const).map((lvl) => (
                 <button
                   key={lvl}
                   type="button"
                   onClick={() => setLevel(lvl)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     level === lvl
-                      ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
-                      : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                      ? "bg-slate-900 text-white shadow-2xs dark:bg-slate-100 dark:text-slate-900"
+                      : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                   }`}
                 >
                   {lvl}
@@ -215,7 +244,7 @@ export function ExploreDashboard({
             <button
               type="button"
               onClick={onOpenCustomModal}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200 dark:hover:bg-neutral-900 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-blue-500 hover:text-blue-600 dark:border-slate-800 dark:bg-[#13161c] dark:text-slate-200 dark:hover:border-blue-500 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>محادثة جديدة</span>
@@ -224,7 +253,7 @@ export function ExploreDashboard({
         </div>
 
         {/* Category Underline Tabs */}
-        <div className="flex flex-nowrap gap-1 overflow-x-auto border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex flex-nowrap gap-1 overflow-x-auto border-b border-slate-200/80 dark:border-slate-800">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
             return (
@@ -232,10 +261,10 @@ export function ExploreDashboard({
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`shrink-0 border-b-2 px-3 py-2 text-xs font-medium transition cursor-pointer ${
+                className={`shrink-0 border-b-2 px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
                   active
                     ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-                    : "border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200"
+                    : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                 }`}
               >
                 {cat}
@@ -245,63 +274,85 @@ export function ExploreDashboard({
         </div>
       </div>
 
-      {/* Crisp Scenarios Grid */}
+      {/* Crafted Scenarios Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 bg-white py-14 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:bg-[#141414]">
+        <div className="card-surface rounded-2xl py-14 text-center text-sm text-slate-500">
           لا توجد مواقف مطابقة للبحث.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((s) => {
             const prog = getProgress(s);
             return (
               <article
                 key={s.id}
-                className="group flex flex-col justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-5 transition hover:border-neutral-300 dark:border-neutral-800 dark:bg-[#141414] dark:hover:border-neutral-700"
+                className="card-surface card-interactive flex flex-col justify-between gap-4 rounded-2xl p-5"
               >
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3.5">
                   <div className="flex items-center justify-between">
-                    <div className="grid h-9 w-9 place-items-center rounded-lg border border-neutral-200/80 bg-neutral-50 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
-                      <ScenarioIcon id={s.id} className="h-4 w-4" />
+                    {/* Refined Color-Tinted Vector Icon Badge */}
+                    <div
+                      className="grid h-10 w-10 place-items-center rounded-xl border"
+                      style={{
+                        backgroundColor: `${s.color}12`,
+                        borderColor: `${s.color}28`,
+                        color: s.color,
+                      }}
+                    >
+                      <ScenarioIcon id={s.id} className="h-5 w-5" />
                     </div>
-                    <span className="text-[11px] font-medium text-neutral-400">
-                      {s.level}
+
+                    {/* Crisp Level Pill with Status Dot */}
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                      <span className={`h-1.5 w-1.5 rounded-full ${levelDotColor(s.level)}`} />
+                      <span>{s.level}</span>
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-50">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-50">
                       {s.titleAr}
                     </h3>
                     <div
                       dir="ltr"
-                      className="text-xs font-medium text-neutral-400"
+                      className="mt-0.5 text-xs font-medium text-slate-400"
                     >
                       {s.titleEn}
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                       {s.descriptionAr}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3 pt-1">
-                  <div className="flex items-center justify-between text-[11px] text-neutral-400">
-                    <span>
-                      {s.words.length} كلمة · {s.dialogue.length} رسالة
-                    </span>
-                    {prog.pct > 0 && (
-                      <span className="font-semibold text-neutral-700 dark:text-neutral-300">
+                <div className="flex flex-col gap-3.5 pt-1">
+                  {/* Subtle Progress Track */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
+                      <span>
+                        {s.words.length} كلمة · {s.dialogue.length} رسالة
+                      </span>
+                      <span className="font-bold text-slate-600 dark:text-slate-300">
                         {prog.pct}%
                       </span>
-                    )}
+                    </div>
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${prog.pct}%`,
+                          backgroundColor: s.color,
+                        }}
+                      />
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 border-t border-neutral-100 pt-3 dark:border-neutral-800/80">
+                  {/* Clean Action Pair */}
+                  <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800/80">
                     <button
                       type="button"
                       onClick={() => onOpenScenario(s.id, "study")}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white py-2 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
                       <span>الكلمات</span>
@@ -309,7 +360,7 @@ export function ExploreDashboard({
                     <button
                       type="button"
                       onClick={() => onOpenScenario(s.id, "chat")}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-2 text-xs font-medium text-white transition hover:bg-blue-700 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 py-2 text-xs font-bold text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700 cursor-pointer"
                     >
                       <MessageSquare className="h-3.5 w-3.5" />
                       <span>المحادثة</span>

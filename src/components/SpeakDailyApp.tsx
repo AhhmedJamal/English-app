@@ -342,9 +342,9 @@ export function SpeakDailyApp() {
   );
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-neutral-900 dark:bg-[#0a0a0a] dark:text-neutral-50">
+    <div className="min-h-screen bg-[#f8f9fb] text-slate-900 dark:bg-[#0b0d11] dark:text-slate-50">
       {/* Crisp 56px Minimal Topbar */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur-md dark:border-neutral-800 dark:bg-[#0a0a0a]/90">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0b0d11]/90">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Right: Brand + Desktop Links */}
           <div className="flex items-center gap-6">
@@ -568,24 +568,36 @@ export function SpeakDailyApp() {
 
           {(view === "study" || view === "chat") && (
             <>
-              {/* Clean Minimal Scenario Header */}
-              <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-neutral-800 sm:flex-row sm:items-end">
-                <div className="flex items-start gap-3.5">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-neutral-200 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200">
+              {/* Refined Scenario Header with Color-Coded Icon & Progress */}
+              <div className="card-surface flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
+                <div className="flex items-start gap-3.5 sm:items-center">
+                  <div
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border"
+                    style={{
+                      backgroundColor: `${topic.color}14`,
+                      borderColor: `${topic.color}30`,
+                      color: topic.color,
+                    }}
+                  >
                     <ScenarioIcon id={topic.id} className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-neutral-400">
-                      <span>{topic.level}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {topic.level}
+                      </span>
+                      <span dir="ltr" className="font-medium">
+                        {topic.titleEn}
+                      </span>
                       <span>·</span>
-                      <span dir="ltr">{topic.titleEn}</span>
-                      <span>·</span>
-                      <span>{topicProg.pct}% مكتمل</span>
+                      <span className="font-semibold text-blue-600 dark:text-blue-400">
+                        {topicProg.pct}% مكتمل
+                      </span>
                     </div>
-                    <h1 className="mt-0.5 text-xl font-bold tracking-tight sm:text-2xl">
+                    <h1 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50 sm:text-2xl">
                       {topic.titleAr}
                     </h1>
-                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                       {topic.descriptionAr}
                     </p>
                   </div>
@@ -597,7 +609,7 @@ export function SpeakDailyApp() {
                     stopSpeech();
                     setView(view === "study" ? "chat" : "study");
                   }}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-700 cursor-pointer"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700 cursor-pointer"
                 >
                   {view === "study" ? (
                     <>
