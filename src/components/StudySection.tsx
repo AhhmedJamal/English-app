@@ -2,20 +2,15 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import {
-  BookText,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Layers,
-  MessageSquareQuote,
   Mic,
   Play,
   RotateCw,
   Shuffle,
   Square,
   Star,
-  Trophy,
   Volume2,
 } from "lucide-react";
 import { Scenario } from "@/data/scenarios";
@@ -61,14 +56,12 @@ export function StudySection({
   const [activeSpeakId, setActiveSpeakId] = useState<string | null>(null);
   const playingAllRef = useRef(false);
 
-  // Mic Pronunciation Check on Sentences
   const [listeningSentIdx, setListeningSentIdx] = useState<number | null>(null);
   const [sentPronResults, setSentPronResults] = useState<
     Record<number, PronunciationResult>
   >({});
   const stopMicRef = useRef<(() => void) | null>(null);
 
-  // Flashcards state
   const [fcOrder, setFcOrder] = useState<number[]>([]);
   const [fcIndex, setFcIndex] = useState(0);
   const [fcFlipped, setFcFlipped] = useState(false);
@@ -120,7 +113,7 @@ export function StudySection({
         setSentPronResults((prev) => ({ ...prev, [idx]: res }));
         if (res.accuracy >= 70) {
           onActivityCompleted(1);
-          onToast(`نطق رائع! الدقة ${res.accuracy}% 🎤`);
+          onToast(`دقة النطق ${res.accuracy}%`);
         }
       },
       onError: (msg) => onToast(msg),
@@ -147,9 +140,7 @@ export function StudySection({
     let idx = 0;
     const next = () => {
       if (!playingAllRef.current || idx >= list.length) {
-        playingAllRef.current = false;
-        setIsPlayingAll(false);
-        setActiveSpeakId(null);
+        stopAll();
         return;
       }
       const item = list[idx];
@@ -160,11 +151,8 @@ export function StudySection({
         accent,
         onEnd: () => {
           idx++;
-          if (playingAllRef.current) {
-            setTimeout(next, 450);
-          } else {
-            setActiveSpeakId(null);
-          }
+          if (playingAllRef.current) setTimeout(next, 450);
+          else setActiveSpeakId(null);
         },
       });
     };
@@ -198,103 +186,54 @@ export function StudySection({
       onlyFavorites ? favoriteItems.has(`${topic.id}:w:${idx}`) : true
     );
 
+  const subtabs: { id: StudySubtab; label: string; count?: number }[] = [
+    { id: "words", label: "الكلمات", count: topic.words.length },
+    { id: "sentences", label: "الجمل", count: topic.sentences.length },
+    { id: "flashcards", label: "البطاقات" },
+    { id: "quiz", label: "الاختبار" },
+  ];
+
   return (
     <div className="flex flex-col gap-5">
-      {/* Sub-navigation Toolbar */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="grid w-full grid-cols-4 gap-1 rounded-xl border border-zinc-200/90 bg-white p-1 shadow-xs dark:border-zinc-800 dark:bg-[#121216] sm:flex sm:w-auto sm:gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              stopAll();
-              setSubtab("words");
-            }}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
-              subtab === "words"
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-            }`}
-          >
-            <BookText className="hidden h-4 w-4 sm:inline" />
-            <span>الكلمات</span>
-            <span
-              className={`hidden rounded-md px-1.5 py-0.5 text-[11px] md:inline ${
-                subtab === "words"
-                  ? "bg-white/20 text-white"
-                  : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-              }`}
-            >
-              {topic.words.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              stopAll();
-              setSubtab("sentences");
-            }}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
-              subtab === "sentences"
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-            }`}
-          >
-            <MessageSquareQuote className="hidden h-4 w-4 sm:inline" />
-            <span>الجمل</span>
-            <span
-              className={`hidden rounded-md px-1.5 py-0.5 text-[11px] md:inline ${
-                subtab === "sentences"
-                  ? "bg-white/20 text-white"
-                  : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-              }`}
-            >
-              {topic.sentences.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              stopAll();
-              setSubtab("flashcards");
-            }}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
-              subtab === "flashcards"
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-            }`}
-          >
-            <Layers className="hidden h-4 w-4 sm:inline" />
-            <span>البطاقات</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              stopAll();
-              setSubtab("quiz");
-            }}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
-              subtab === "quiz"
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-            }`}
-          >
-            <Trophy className="hidden h-4 w-4 sm:inline" />
-            <span>اختبار</span>
-          </button>
+      {/* Clean Underline Subtabs + Quiet Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="flex items-center gap-1">
+          {subtabs.map((tab) => {
+            const active = subtab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  stopAll();
+                  setSubtab(tab.id);
+                }}
+                className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-semibold transition cursor-pointer sm:text-sm ${
+                  active
+                    ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
+                    : "border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.count !== undefined && (
+                  <span className="text-[11px] font-normal text-neutral-400">
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 pb-2">
           {subtab === "words" && (
             <button
               type="button"
               onClick={() => setOnlyFavorites((v) => !v)}
-              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition sm:flex-none cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                 onlyFavorites
-                  ? "border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                  : "border-zinc-200 bg-white text-zinc-600 hover:border-amber-400 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-300"
+                  ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                  : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-300"
               }`}
             >
               <Star className={`h-3.5 w-3.5 ${onlyFavorites ? "fill-current" : ""}`} />
@@ -306,20 +245,16 @@ export function StudySection({
             <button
               type="button"
               onClick={handleListenAll}
-              className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition sm:flex-none cursor-pointer ${
-                isPlayingAll
-                  ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                  : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-400 hover:text-emerald-600 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200"
-              }`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200 dark:hover:bg-neutral-900 cursor-pointer"
             >
               {isPlayingAll ? (
                 <>
-                  <Square className="h-3.5 w-3.5 fill-current" />
-                  <span>إيقاف الاستماع</span>
+                  <Square className="h-3 w-3 fill-current text-red-500" />
+                  <span>إيقاف</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <Play className="h-3 w-3 fill-current" />
                   <span>استمع للكل</span>
                 </>
               )}
@@ -328,15 +263,15 @@ export function StudySection({
         </div>
       </div>
 
-      {/* Words Grid */}
+      {/* Words Grid — Crisp Dictionary Card Layout */}
       {subtab === "words" && (
         <>
           {displayedWords.length === 0 ? (
-            <div className="pro-card rounded-2xl p-10 text-center text-sm text-zinc-500">
-              مفيش كلمات في المفضلة للموقف ده لسه — اضغط على النجمة ⭐ في أي كلمة عشان تحفظها هنا للمراجعة!
+            <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:bg-[#141414]">
+              لا توجد كلمات في المفضلة لهذا الموقف بعد.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
               {displayedWords.map(({ w, idx }) => {
                 const key = `${topic.id}:w:${idx}`;
                 const isLearned = learnedItems.has(key);
@@ -347,50 +282,35 @@ export function StudySection({
                 return (
                   <article
                     key={key}
-                    className={`group flex flex-col gap-3 rounded-2xl border p-5 transition-all ${
+                    className={`flex flex-col gap-3 rounded-xl border bg-white p-4 transition dark:bg-[#141414] ${
                       isSpeakingWord || isSpeakingEx
-                        ? "border-emerald-500 bg-white ring-2 ring-emerald-500/20 dark:bg-[#121216]"
-                        : isLearned
-                        ? "border-emerald-500/40 bg-white dark:border-emerald-500/30 dark:bg-[#121216]"
-                        : "border-zinc-200/90 bg-white hover:border-emerald-400/60 hover:shadow-md dark:border-zinc-800/90 dark:bg-[#121216] dark:hover:border-emerald-500/40"
+                        ? "border-blue-500"
+                        : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3
                           dir="ltr"
                           onClick={() => playSingle(`word-${idx}`, w.en)}
-                          className="cursor-pointer text-lg font-extrabold tracking-tight text-zinc-900 transition hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400"
+                          className="cursor-pointer text-base font-bold text-neutral-900 transition hover:text-blue-600 dark:text-neutral-50 dark:hover:text-blue-400"
                         >
                           {w.en}
                         </h3>
-                        <span className="mt-1 inline-block rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-300">
-                          النطق: {w.ipa}
+                        <span className="text-xs text-neutral-400">
+                          {w.ipa}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onToggleFavorite(key)}
-                          title={isFav ? "إزالة من المفضلة" : "إضافة للمفضلة"}
-                          className={`grid h-9 w-9 place-items-center rounded-xl border transition cursor-pointer ${
-                            isFav
-                              ? "border-amber-400/50 bg-amber-500/15 text-amber-500"
-                              : "border-zinc-200/80 bg-zinc-50 text-zinc-400 hover:text-amber-500 dark:border-zinc-800 dark:bg-zinc-900"
-                          }`}
-                        >
-                          <Star className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
-                        </button>
-
+                      <div className="flex items-center gap-0.5">
                         <button
                           type="button"
                           onClick={() => playSingle(`word-${idx}`, w.en)}
-                          title="استمع لنطق الكلمة"
-                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition cursor-pointer ${
+                          title="استمع"
+                          className={`grid h-8 w-8 place-items-center rounded-md transition cursor-pointer ${
                             isSpeakingWord
-                              ? "bg-emerald-600 text-white shadow-md shadow-emerald-500/30"
-                              : "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-400"
+                              ? "bg-blue-600 text-white"
+                              : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
                           }`}
                         >
                           {isSpeakingWord ? (
@@ -403,72 +323,56 @@ export function StudySection({
                             <Volume2 className="h-4 w-4" />
                           )}
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(key)}
+                          title="المفضلة"
+                          className={`grid h-8 w-8 place-items-center rounded-md transition cursor-pointer ${
+                            isFav
+                              ? "text-amber-500"
+                              : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
+                          }`}
+                        >
+                          <Star className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleLearned(key)}
+                          title={isLearned ? "تم الحفظ" : "تحديد كمحفوظة"}
+                          className={`grid h-8 w-8 place-items-center rounded-md transition cursor-pointer ${
+                            isLearned
+                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
+                          }`}
+                        >
+                          <Check className="h-4 w-4" />
+                        </button>
                       </div>
                     </div>
 
                     <div
-                      className={`text-base font-bold text-emerald-600 dark:text-emerald-400 ${
+                      className={`text-sm font-semibold text-neutral-700 dark:text-neutral-200 ${
                         !showTranslation ? "translation-blur" : ""
                       }`}
                     >
                       {w.ar}
                     </div>
 
-                    {/* Example Sentence */}
-                    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-zinc-200/70 bg-zinc-50/90 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/70">
-                      <div className="flex flex-1 flex-col gap-1">
-                        <p
-                          dir="ltr"
-                          onClick={() => playSingle(`ex-${idx}`, w.example)}
-                          title="اضغط لسماع المثال كامل"
-                          className="cursor-pointer text-xs font-medium leading-relaxed text-zinc-700 transition hover:text-emerald-600 dark:text-zinc-200 dark:hover:text-emerald-300 sm:text-sm"
-                        >
-                          {w.example}
-                        </p>
-                        <p
-                          className={`text-[11px] text-zinc-500 dark:text-zinc-400 ${
-                            !showTranslation ? "translation-blur" : ""
-                          }`}
-                        >
-                          {w.exampleAr}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => playSingle(`ex-${idx}`, w.example)}
-                        title="استمع للمثال كامل"
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition cursor-pointer ${
-                          isSpeakingEx
-                            ? "bg-emerald-600 text-white"
-                            : "bg-white text-zinc-500 shadow-xs hover:text-emerald-600 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-emerald-300"
+                    <div
+                      onClick={() => playSingle(`ex-${idx}`, w.example)}
+                      title="اضغط لسماع المثال"
+                      className="mt-auto cursor-pointer rounded-lg bg-neutral-50 px-3 py-2.5 transition hover:bg-neutral-100/80 dark:bg-neutral-900/70 dark:hover:bg-neutral-900"
+                    >
+                      <p dir="ltr" className="text-xs font-medium text-neutral-800 dark:text-neutral-200">
+                        {w.example}
+                      </p>
+                      <p
+                        className={`mt-1 text-[11px] text-neutral-500 dark:text-neutral-400 ${
+                          !showTranslation ? "translation-blur" : ""
                         }`}
                       >
-                        <Volume2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="mt-auto flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
-                      <button
-                        type="button"
-                        onClick={() => onToggleLearned(key)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
-                          isLearned
-                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                            : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                        }`}
-                      >
-                        {isLearned ? (
-                          <>
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>تم الحفظ</span>
-                          </>
-                        ) : (
-                          <>
-                            <Check className="h-3.5 w-3.5 opacity-60" />
-                            <span>تحديد كمحفوظة</span>
-                          </>
-                        )}
-                      </button>
+                        {w.exampleAr}
+                      </p>
                     </div>
                   </article>
                 );
@@ -478,9 +382,9 @@ export function StudySection({
         </>
       )}
 
-      {/* Daily Sentences List with Mic Check */}
+      {/* Daily Sentences List */}
       {subtab === "sentences" && (
-        <div className="flex flex-col gap-3">
+        <div className="divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-[#141414]">
           {topic.sentences.map((s, idx) => {
             const key = `${topic.id}:s:${idx}`;
             const isLearned = learnedItems.has(key);
@@ -489,39 +393,21 @@ export function StudySection({
             const pronResult = sentPronResults[idx];
 
             return (
-              <article
-                key={key}
-                className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 transition-all dark:bg-[#121216] sm:p-5 ${
-                  isSpeaking || isListening
-                    ? "border-emerald-500 ring-2 ring-emerald-500/20"
-                    : isLearned
-                    ? "border-emerald-500/40 border-r-4 border-r-emerald-500"
-                    : "border-zinc-200/90 hover:border-emerald-400/50 dark:border-zinc-800/90"
-                }`}
-              >
+              <div key={key} className="flex flex-col gap-3 p-4 sm:p-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex flex-1 flex-col gap-1.5">
-                    <div className="flex items-center gap-2">
-                      <span
-                        dir="ltr"
-                        className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400"
-                      >
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="rounded-md bg-zinc-100 px-2.5 py-0.5 text-[11px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                        {s.tag}
-                      </span>
-                    </div>
+                  <div className="flex flex-1 flex-col gap-1">
+                    <span className="text-[11px] font-medium text-neutral-400">
+                      {s.tag}
+                    </span>
                     <div
                       dir="ltr"
                       onClick={() => playSingle(`sent-${idx}`, s.en)}
-                      title="اضغط لسماع الجملة كاملة"
-                      className="cursor-pointer text-base font-bold text-zinc-900 transition hover:text-emerald-600 dark:text-white dark:hover:text-emerald-300 sm:text-lg"
+                      className="cursor-pointer text-base font-semibold text-neutral-900 transition hover:text-blue-600 dark:text-neutral-50 dark:hover:text-blue-400"
                     >
                       {s.en}
                     </div>
                     <div
-                      className={`text-sm text-zinc-500 dark:text-zinc-400 ${
+                      className={`text-sm text-neutral-500 dark:text-neutral-400 ${
                         !showTranslation ? "translation-blur" : ""
                       }`}
                     >
@@ -529,29 +415,29 @@ export function StudySection({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 pt-2.5 dark:border-zinc-800/80 sm:border-t-0 sm:pt-0">
+                  <div className="flex items-center gap-1.5 self-end sm:self-center">
                     <button
                       type="button"
                       onClick={() => handleMicCheckSentence(idx, s.en)}
-                      title="جرّب تنطق الجملة بالميكروفون"
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                      title="اختبار النطق بالميكروفون"
+                      className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition cursor-pointer ${
                         isListening
-                          ? "animate-pulse bg-rose-600 text-white shadow-md shadow-rose-500/30"
-                          : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-emerald-400 hover:text-emerald-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                          ? "border-red-500 bg-red-600 text-white"
+                          : "border-neutral-200 text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900"
                       }`}
                     >
                       <Mic className="h-3.5 w-3.5" />
-                      <span>{isListening ? "تكلم الآن..." : "انطقها"}</span>
+                      <span>{isListening ? "تكلم..." : "انطق"}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => playSingle(`sent-${idx}`, s.en)}
-                      title="استمع للجملة كاملة"
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                      title="استمع"
+                      className={`grid h-8 w-8 place-items-center rounded-lg border transition cursor-pointer ${
                         isSpeaking
-                          ? "bg-emerald-600 text-white shadow-md shadow-emerald-500/25"
-                          : "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-300"
+                          ? "border-blue-600 bg-blue-600 text-white"
+                          : "border-neutral-200 text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900"
                       }`}
                     >
                       {isSpeaking ? (
@@ -561,89 +447,76 @@ export function StudySection({
                           <span />
                         </span>
                       ) : (
-                        <Volume2 className="h-4 w-4" />
+                        <Volume2 className="h-3.5 w-3.5" />
                       )}
-                      <span>{isSpeaking ? "جاري النطق" : "استمع"}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onToggleLearned(key)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                      title={isLearned ? "تم الحفظ" : "حفظ"}
+                      className={`grid h-8 w-8 place-items-center rounded-lg border transition cursor-pointer ${
                         isLearned
-                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          : "border-neutral-200 text-neutral-400 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
                       }`}
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>{isLearned ? "محفوظة" : "حفظ"}</span>
+                      <Check className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                {/* Mic Pronunciation Feedback */}
                 {pronResult && (
-                  <div className="animate-pop-in flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900/70">
-                    <div dir="ltr" className="flex flex-wrap gap-1.5 font-bold">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-neutral-50 px-3 py-2 text-xs dark:bg-neutral-900">
+                    <div dir="ltr" className="flex flex-wrap gap-1.5 font-semibold">
                       {pronResult.words.map((wr, wi) => (
                         <span
                           key={wi}
                           className={
                             wr.matched
                               ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-500 underline decoration-wavy"
+                              : "text-red-500 underline"
                           }
                         >
                           {wr.word}
                         </span>
                       ))}
                     </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                        pronResult.accuracy >= 75
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                          : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                      }`}
-                    >
-                      دقة النطق: {pronResult.accuracy}%
+                    <span className="font-semibold text-neutral-600 dark:text-neutral-300">
+                      {pronResult.accuracy}%
                     </span>
                   </div>
                 )}
-              </article>
+              </div>
             );
           })}
         </div>
       )}
 
-      {/* Flashcards Studio */}
+      {/* Flashcards */}
       {subtab === "flashcards" && currentCard && (
-        <div className="mx-auto my-2 flex w-full max-w-xl flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 dark:text-zinc-400">
-              <span>
-                بطاقة {fcIndex + 1} من {topic.words.length}
-              </span>
-            </div>
+        <div className="mx-auto my-2 flex w-full max-w-lg flex-col gap-4">
+          <div className="flex items-center justify-between text-xs text-neutral-500">
+            <span>
+              {fcIndex + 1} / {topic.words.length}
+            </span>
             <button
               type="button"
               onClick={handleShuffle}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-600 transition hover:border-emerald-400 hover:text-emerald-600 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-300 cursor-pointer"
             >
               <Shuffle className="h-3.5 w-3.5" />
-              <span>خلط البطاقات</span>
+              <span>خلط</span>
             </button>
           </div>
 
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
             <div
-              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
-              style={{
-                width: `${((fcIndex + 1) / topic.words.length) * 100}%`,
-              }}
+              className="h-full bg-blue-600 transition-all duration-300"
+              style={{ width: `${((fcIndex + 1) / topic.words.length) * 100}%` }}
             />
           </div>
 
-          {/* 3D Flip Flashcard */}
           <div className="perspective-1000">
             <div
               role="button"
@@ -655,57 +528,42 @@ export function StudySection({
                   setFcFlipped((f) => !f);
                 }
               }}
-              className={`preserve-3d relative min-h-[320px] w-full cursor-pointer rounded-3xl outline-none transition-transform duration-500 focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+              className={`preserve-3d relative min-h-[290px] w-full cursor-pointer rounded-2xl outline-none transition-transform duration-500 focus-visible:ring-2 focus-visible:ring-blue-500 ${
                 fcFlipped ? "rotate-y-180" : ""
               }`}
             >
-              {/* Front Face */}
-              <div className="backface-hidden pro-card absolute inset-0 flex flex-col items-center justify-center gap-3.5 rounded-3xl p-8 text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-bold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+              <div className="backface-hidden absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-[#141414]">
+                <span className="inline-flex items-center gap-1 text-[11px] text-neutral-400">
                   <RotateCw className="h-3 w-3" />
-                  <span>اضغط لقلب البطاقة</span>
+                  <span>اضغط للقلب</span>
                 </span>
-                <div
-                  dir="ltr"
-                  className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl"
-                >
+                <div dir="ltr" className="text-3xl font-bold tracking-tight">
                   {currentCard.en}
                 </div>
-                <div className="rounded-lg bg-zinc-100 px-3.5 py-1 text-sm font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                  النطق: {currentCard.ipa}
-                </div>
+                <div className="text-sm text-neutral-400">{currentCard.ipa}</div>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     playSingle("fc-word", currentCard.en);
                   }}
-                  className="mt-1 inline-flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-600 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300 cursor-pointer"
+                  className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
                 >
-                  <Volume2 className="h-4 w-4" />
-                  <span>استمع للنطق</span>
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <span>استمع</span>
                 </button>
               </div>
 
-              {/* Back Face */}
-              <div className="backface-hidden rotate-y-180 pro-card absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-3xl p-8 text-center">
-                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-300">
-                  المعنى بالعربية
-                </span>
-                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 sm:text-3xl">
+              <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-2xl border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-[#141414]">
+                <span className="text-[11px] text-neutral-400">المعنى</span>
+                <div className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
                   {currentCard.ar}
                 </div>
-                <div className="w-full rounded-2xl border border-zinc-200/80 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
-                  <div className="mb-1 text-[11px] font-bold text-zinc-400">
-                    مثال في جملة:
-                  </div>
-                  <div
-                    dir="ltr"
-                    className="text-base font-semibold text-zinc-800 dark:text-zinc-100"
-                  >
+                <div className="w-full rounded-xl bg-neutral-50 p-4 dark:bg-neutral-900">
+                  <div dir="ltr" className="text-sm font-semibold">
                     {currentCard.example}
                   </div>
-                  <div className="mt-1.5 border-t border-dashed border-zinc-200 pt-1.5 text-sm font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+                  <div className="mt-1.5 text-xs text-neutral-500">
                     {currentCard.exampleAr}
                   </div>
                 </div>
@@ -715,9 +573,9 @@ export function StudySection({
                     e.stopPropagation();
                     playSingle("fc-ex", currentCard.example);
                   }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-600 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
                 >
-                  <Volume2 className="h-4 w-4" />
+                  <Volume2 className="h-3.5 w-3.5" />
                   <span>استمع للمثال</span>
                 </button>
               </div>
@@ -731,7 +589,7 @@ export function StudySection({
                 setFcIndex((i) => (i - 1 + topic.words.length) % topic.words.length);
                 setFcFlipped(false);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200 cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
               <span>السابق</span>
@@ -740,14 +598,14 @@ export function StudySection({
             <button
               type="button"
               onClick={() => onToggleLearned(currentCardKey)}
-              className={`col-span-2 order-last inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:order-none sm:col-span-1 cursor-pointer ${
+              className={`col-span-2 order-last inline-flex items-center justify-center gap-1.5 rounded-lg border px-4 py-2 text-xs font-medium transition sm:order-none sm:col-span-1 cursor-pointer ${
                 isCurrentCardLearned
-                  ? "bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/30 dark:text-emerald-400"
-                  : "bg-emerald-600 text-white hover:bg-emerald-500"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#141414] dark:text-neutral-200"
               }`}
             >
-              <CheckCircle2 className="h-4 w-4" />
-              <span>{isCurrentCardLearned ? "محفوظة بالفعل" : "حفظت الكلمة"}</span>
+              <Check className="h-3.5 w-3.5" />
+              <span>{isCurrentCardLearned ? "محفوظة" : "حفظت الكلمة"}</span>
             </button>
 
             <button
@@ -756,7 +614,7 @@ export function StudySection({
                 setFcIndex((i) => (i + 1) % topic.words.length);
                 setFcFlipped(false);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 cursor-pointer"
             >
               <span>التالي</span>
               <ChevronLeft className="h-4 w-4" />
@@ -765,7 +623,7 @@ export function StudySection({
         </div>
       )}
 
-      {/* Interactive Quiz & Sentence Builder */}
+      {/* Quiz */}
       {subtab === "quiz" && (
         <QuizPanel
           topic={topic}
@@ -773,7 +631,7 @@ export function StudySection({
           accent={accent}
           onQuizComplete={(score, total) => {
             onActivityCompleted(2);
-            onToast(`أكملت الاختبار بنتيجة ${score}/${total} 🏆`);
+            onToast(`النتيجة ${score} من ${total}`);
           }}
         />
       )}

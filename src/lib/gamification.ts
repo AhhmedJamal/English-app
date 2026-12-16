@@ -53,11 +53,11 @@ export interface FluencyRank {
 }
 
 const RANKS = [
-  { title: "مستكشف اللغة", badge: "🌱", minXp: 0, nextXp: 100 },
-  { title: "متحدث نشيط", badge: "💬", minXp: 100, nextXp: 250 },
-  { title: "بطل المحادثات", badge: "🔥", minXp: 250, nextXp: 500 },
-  { title: "متحدث واثق", badge: "⚡", minXp: 500, nextXp: 900 },
-  { title: "طلاقة يومية", badge: "👑", minXp: 900, nextXp: 1500 },
+  { title: "مبتدئ", badge: "1", minXp: 0, nextXp: 100 },
+  { title: "متحدث نشيط", badge: "2", minXp: 100, nextXp: 250 },
+  { title: "متقدم", badge: "3", minXp: 250, nextXp: 500 },
+  { title: "متحدث واثق", badge: "4", minXp: 500, nextXp: 900 },
+  { title: "طلاقة يومية", badge: "5", minXp: 900, nextXp: 1500 },
 ];
 
 export function getFluencyRank(xp: number): FluencyRank {

@@ -15,26 +15,21 @@ export function CustomScenarioModal({
 }: CustomScenarioModalProps) {
   const [titleAr, setTitleAr] = useState("");
   const [titleEn, setTitleEn] = useState("");
-  const [roleAAr, setRoleAAr] = useState("الشخص الأول");
-  const [roleBAr, setRoleBAr] = useState("الشخص الثاني");
+  const [roleAAr, setRoleAAr] = useState("المتحدث الأول");
+  const [roleBAr, setRoleBAr] = useState("المتحدث الثاني");
   const [lines, setLines] = useState<
     { speaker: "A" | "B"; en: string; ar: string }[]
   >([
-    { speaker: "A", en: "Hello! How are you doing today?", ar: "أهلاً! عامل إيه النهارده؟" },
+    { speaker: "A", en: "Hello! How are you doing today?", ar: "أهلاً! كيف حالك اليوم؟" },
     { speaker: "B", en: "I'm doing great, thank you!", ar: "أنا بخير جداً، شكراً لك!" },
   ]);
 
   const addLine = () => {
-    const nextSpeaker: "A" | "B" =
-      lines.length % 2 === 0 ? "A" : "B";
+    const nextSpeaker: "A" | "B" = lines.length % 2 === 0 ? "A" : "B";
     setLines((prev) => [...prev, { speaker: nextSpeaker, en: "", ar: "" }]);
   };
 
-  const updateLine = (
-    idx: number,
-    field: "speaker" | "en" | "ar",
-    val: string
-  ) => {
+  const updateLine = (idx: number, field: "speaker" | "en" | "ar", val: string) => {
     setLines((prev) =>
       prev.map((l, i) => (i === idx ? { ...l, [field]: val } : l))
     );
@@ -52,19 +47,19 @@ export function CustomScenarioModal({
 
     const scenario: Scenario = {
       id: `custom-${Date.now()}`,
-      icon: "✨",
+      icon: "",
       titleAr: titleAr.trim(),
       titleEn: titleEn.trim() || "Custom Conversation",
       level: "مبتدئ",
       levelEn: "Custom",
-      descriptionAr: "محادثة مخصصة من إضافتك الخاصة.",
-      color: "#6366f1",
+      descriptionAr: "محادثة مخصصة.",
+      color: "#2563eb",
       words: validLines.slice(0, 4).map((l) => ({
         en: l.en.trim().split(/\s+/).slice(0, 3).join(" "),
-        ipa: "جملة مخصصة",
-        ar: l.ar.trim() || "ترجمة مخصصة",
+        ipa: "نطق مخصص",
+        ar: l.ar.trim() || "—",
         example: l.en.trim(),
-        exampleAr: l.ar.trim() || "ترجمة مخصصة",
+        exampleAr: l.ar.trim() || "—",
       })),
       sentences: validLines.map((l) => ({
         en: l.en.trim(),
@@ -72,8 +67,8 @@ export function CustomScenarioModal({
         tag: "مخصص",
       })),
       roles: {
-        A: { name: "Role A", nameAr: roleAAr.trim() || "الشخص 1", avatar: "🧑‍💼", color: "#4f46e5" },
-        B: { name: "Role B", nameAr: roleBAr.trim() || "الشخص 2", avatar: "🙋", color: "#10b981" },
+        A: { name: "Speaker A", nameAr: roleAAr.trim() || "المتحدث 1", avatar: "A", color: "#171717" },
+        B: { name: "Speaker B", nameAr: roleBAr.trim() || "المتحدث 2", avatar: "B", color: "#2563eb" },
       },
       dialogue: validLines.map((l) => ({
         speaker: l.speaker,
@@ -90,18 +85,18 @@ export function CustomScenarioModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-zinc-950/65 backdrop-blur-xs"
+        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
       />
       <form
         onSubmit={handleSubmit}
-        className="pro-card animate-pop-in relative z-10 flex max-h-[88vh] w-full max-w-xl flex-col gap-4 overflow-hidden rounded-3xl p-5 sm:p-6"
+        className="animate-fade-up relative z-10 flex max-h-[86vh] w-full max-w-lg flex-col gap-4 overflow-hidden rounded-xl border border-neutral-200 bg-white p-5 shadow-2xl dark:border-neutral-800 dark:bg-[#141414]"
       >
-        <div className="flex items-center justify-between border-b border-zinc-200/80 pb-3 dark:border-zinc-800">
-          <h3 className="text-base font-extrabold">✨ أضف محادثتك الخاصة</h3>
+        <div className="flex items-center justify-between border-b border-neutral-200 pb-3 dark:border-neutral-800">
+          <h3 className="text-sm font-bold">إضافة محادثة جديدة</h3>
           <button
             type="button"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-300 cursor-pointer"
+            className="grid h-7 w-7 place-items-center rounded-md text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -110,7 +105,7 @@ export function CustomScenarioModal({
         <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto pl-1">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-zinc-500">
+              <label className="mb-1 block text-xs font-medium text-neutral-500">
                 اسم الموقف بالعربي *
               </label>
               <input
@@ -118,12 +113,12 @@ export function CustomScenarioModal({
                 required
                 value={titleAr}
                 onChange={(e) => setTitleAr(e.target.value)}
-                placeholder="مثلاً: مكالمة مع عميل"
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-bold outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900"
+                placeholder="مكالمة مع عميل"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-zinc-500">
+              <label className="mb-1 block text-xs font-medium text-neutral-500">
                 الاسم بالإنجليزي
               </label>
               <input
@@ -132,63 +127,61 @@ export function CustomScenarioModal({
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
                 placeholder="Client Call"
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-bold outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-bold text-zinc-500">
-                الشخصية الأولى (A)
+              <label className="mb-1 block text-xs font-medium text-neutral-500">
+                الشخصية الأولى
               </label>
               <input
                 type="text"
                 value={roleAAr}
                 onChange={(e) => setRoleAAr(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-zinc-500">
-                الشخصية الثانية (B)
+              <label className="mb-1 block text-xs font-medium text-neutral-500">
+                الشخصية الثانية
               </label>
               <input
                 type="text"
                 value={roleBAr}
                 onChange={(e) => setRoleBAr(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900"
+                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900"
               />
             </div>
           </div>
 
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-zinc-600 dark:text-zinc-300">
-                رسائل المحادثة
+              <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                الرسائل
               </span>
               <button
                 type="button"
                 onClick={addLine}
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-300 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-md border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>إضافة رسالة</span>
+                <span>إضافة سطر</span>
               </button>
             </div>
 
             {lines.map((line, i) => (
               <div
                 key={i}
-                className="flex flex-col gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900/60"
+                className="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-900/60"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between">
                   <select
                     value={line.speaker}
-                    onChange={(e) =>
-                      updateLine(i, "speaker", e.target.value as "A" | "B")
-                    }
-                    className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800"
+                    onChange={(e) => updateLine(i, "speaker", e.target.value as "A" | "B")}
+                    className="rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs font-medium dark:border-neutral-700 dark:bg-neutral-800"
                   >
                     <option value="A">{roleAAr || "A"}</option>
                     <option value="B">{roleBAr || "B"}</option>
@@ -197,7 +190,7 @@ export function CustomScenarioModal({
                     <button
                       type="button"
                       onClick={() => removeLine(i)}
-                      className="text-rose-500 hover:text-rose-600 cursor-pointer"
+                      className="text-neutral-400 hover:text-red-500 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -210,33 +203,33 @@ export function CustomScenarioModal({
                   value={line.en}
                   onChange={(e) => updateLine(i, "en", e.target.value)}
                   placeholder="English sentence..."
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-semibold outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-sm outline-none focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950"
                 />
                 <input
                   type="text"
                   value={line.ar}
                   onChange={(e) => updateLine(i, "ar", e.target.value)}
                   placeholder="الترجمة بالعربي..."
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-950"
                 />
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-zinc-200/80 pt-3 dark:border-zinc-800">
+        <div className="flex items-center justify-end gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-800">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 dark:border-zinc-700 dark:text-zinc-300 cursor-pointer"
+            className="rounded-lg border border-neutral-200 px-3.5 py-2 text-xs font-medium text-neutral-600 dark:border-neutral-700 dark:text-neutral-300 cursor-pointer"
           >
             إلغاء
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-500 cursor-pointer"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 cursor-pointer"
           >
-            حفظ وإضافة المحادثة
+            حفظ المحادثة
           </button>
         </div>
       </form>

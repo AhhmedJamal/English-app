@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, MessagesSquare, Search, Volume2, X } from "lucide-react";
+import { ArrowUpLeft, Search, Volume2, X } from "lucide-react";
 import { Scenario } from "@/data/scenarios";
 import { AccentType, speakText } from "@/lib/speech";
+import { ScenarioIcon } from "./ScenarioIcon";
 
 interface GlobalSearchModalProps {
   scenarios: Scenario[];
@@ -36,7 +37,7 @@ export function GlobalSearchModal({
     const q = query.trim().toLowerCase();
     if (!q) {
       return {
-        scenarios: scenarios.slice(0, 5),
+        scenarios: scenarios.slice(0, 6),
         words: [] as { scenario: Scenario; en: string; ar: string; ipa: string }[],
         sentences: [] as { scenario: Scenario; en: string; ar: string }[],
       };
@@ -85,47 +86,47 @@ export function GlobalSearchModal({
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 sm:pt-24">
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-zinc-950/65 backdrop-blur-xs"
+        className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
       />
-      <div className="pro-card animate-pop-in relative z-10 flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl">
-        {/* Search Input */}
-        <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3.5 dark:border-zinc-800">
-          <Search className="h-5 w-5 shrink-0 text-emerald-500" />
+      <div className="animate-fade-up relative z-10 flex max-h-[75vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-[#141414]">
+        <div className="flex items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+          <Search className="h-4 w-4 shrink-0 text-neutral-400" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث عن أي كلمة إنجليزية أو عربية أو موقف..."
-            className="flex-1 bg-transparent text-sm font-semibold outline-none placeholder:text-zinc-400"
+            placeholder="ابحث عن كلمة أو جملة أو موقف..."
+            className="flex-1 bg-transparent text-sm outline-none placeholder:text-neutral-400"
           />
           <button
             type="button"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-300 cursor-pointer"
+            className="grid h-7 w-7 place-items-center rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Results */}
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
           {results.scenarios.length > 0 && (
             <div>
-              <div className="mb-2 text-[11px] font-extrabold text-zinc-400">
-                المواقف ({results.scenarios.length})
+              <div className="mb-2 text-[11px] font-semibold text-neutral-400">
+                المواقف
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800/80">
                 {results.scenarios.map((s) => (
                   <div
                     key={s.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200/70 bg-zinc-50/70 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/70"
+                    className="flex items-center justify-between gap-2 py-2.5"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="text-xl">{s.icon}</span>
+                      <div className="grid h-8 w-8 place-items-center rounded-md bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                        <ScenarioIcon id={s.id} className="h-4 w-4" />
+                      </div>
                       <div>
-                        <div className="text-xs font-extrabold">{s.titleAr}</div>
-                        <div dir="ltr" className="text-[11px] text-zinc-400">
+                        <div className="text-xs font-semibold">{s.titleAr}</div>
+                        <div dir="ltr" className="text-[11px] text-neutral-400">
                           {s.titleEn}
                         </div>
                       </div>
@@ -137,10 +138,9 @@ export function GlobalSearchModal({
                           onSelectScenario(s.id, "study");
                           onClose();
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-zinc-700 shadow-xs hover:text-emerald-600 dark:bg-zinc-800 dark:text-zinc-200 cursor-pointer"
+                        className="rounded-md border border-neutral-200 px-2.5 py-1 text-[11px] font-medium text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 cursor-pointer"
                       >
-                        <BookOpen className="h-3 w-3" />
-                        <span>كلمات</span>
+                        الكلمات
                       </button>
                       <button
                         type="button"
@@ -148,10 +148,9 @@ export function GlobalSearchModal({
                           onSelectScenario(s.id, "chat");
                           onClose();
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 cursor-pointer"
+                        className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-700 cursor-pointer"
                       >
-                        <MessagesSquare className="h-3 w-3" />
-                        <span>شات</span>
+                        المحادثة
                       </button>
                     </div>
                   </div>
@@ -162,35 +161,35 @@ export function GlobalSearchModal({
 
           {results.words.length > 0 && (
             <div>
-              <div className="mb-2 text-[11px] font-extrabold text-zinc-400">
-                كلمات مطابقة
+              <div className="mb-2 text-[11px] font-semibold text-neutral-400">
+                الكلمات
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800/80">
                 {results.words.map((w, idx) => (
                   <div
                     key={`${w.scenario.id}-${w.en}-${idx}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200/70 bg-white px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/50"
+                    className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span dir="ltr" className="text-sm font-extrabold">
+                        <span dir="ltr" className="text-sm font-semibold">
                           {w.en}
                         </span>
-                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs text-neutral-500">
                           {w.ar}
                         </span>
                       </div>
-                      <div className="text-[11px] text-zinc-400">
-                        {w.scenario.icon} {w.scenario.titleAr} • النطق: {w.ipa}
+                      <div className="text-[11px] text-neutral-400">
+                        {w.scenario.titleAr} · {w.ipa}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => speakText(w.en, { rate: speechRate, accent })}
-                        className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-400 cursor-pointer"
+                        className="grid h-7 w-7 place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 cursor-pointer"
                       >
-                        <Volume2 className="h-4 w-4" />
+                        <Volume2 className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
@@ -198,9 +197,9 @@ export function GlobalSearchModal({
                           onSelectScenario(w.scenario.id, "study");
                           onClose();
                         }}
-                        className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-100 text-zinc-600 hover:text-emerald-600 dark:bg-zinc-800 dark:text-zinc-300 cursor-pointer"
+                        className="grid h-7 w-7 place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 cursor-pointer"
                       >
-                        <ArrowLeft className="h-3.5 w-3.5" />
+                        <ArrowUpLeft className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
@@ -211,27 +210,27 @@ export function GlobalSearchModal({
 
           {results.sentences.length > 0 && (
             <div>
-              <div className="mb-2 text-[11px] font-extrabold text-zinc-400">
-                جمل يومية مطابقة
+              <div className="mb-2 text-[11px] font-semibold text-neutral-400">
+                الجمل
               </div>
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800/80">
                 {results.sentences.map((s, idx) => (
                   <div
                     key={`${s.scenario.id}-s-${idx}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200/70 bg-white px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/50"
+                    className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <div>
-                      <div dir="ltr" className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                      <div dir="ltr" className="text-xs font-semibold">
                         {s.en}
                       </div>
-                      <div className="text-[11px] text-zinc-500">{s.ar}</div>
+                      <div className="text-[11px] text-neutral-500">{s.ar}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => speakText(s.en, { rate: speechRate, accent })}
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-400 cursor-pointer"
+                      className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
                     >
-                      <Volume2 className="h-4 w-4" />
+                      <Volume2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ))}
@@ -243,8 +242,8 @@ export function GlobalSearchModal({
             results.scenarios.length === 0 &&
             results.words.length === 0 &&
             results.sentences.length === 0 && (
-              <div className="py-10 text-center text-sm text-zinc-500">
-                مفيش نتائج لكلمة &quot;{query}&quot; — جرب كلمة تانية.
+              <div className="py-10 text-center text-sm text-neutral-400">
+                لا توجد نتائج مطابقة لـ &quot;{query}&quot;
               </div>
             )}
         </div>

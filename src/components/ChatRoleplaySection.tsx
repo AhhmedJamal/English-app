@@ -44,6 +44,11 @@ interface ChatRoleplaySectionProps {
   onToast: (msg: string) => void;
 }
 
+function getInitial(name: string, fallback: string): string {
+  const clean = name.trim();
+  return clean ? clean[0].toUpperCase() : fallback;
+}
+
 export function ChatRoleplaySection({
   topic,
   showTranslation,
@@ -57,25 +62,21 @@ export function ChatRoleplaySection({
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [speakingMsgIdx, setSpeakingMsgIdx] = useState<number | null>(null);
 
-  // Compact Role Focus & Shadowing Peek Mode
   const [focusRole, setFocusRole] = useState<"ALL" | SpeakerRole>("ALL");
   const [hideFocusEnglish, setHideFocusEnglish] = useState(false);
   const [peekedIndices, setPeekedIndices] = useState<Set<number>>(new Set());
 
-  // Mic Pronunciation Checker per message
   const [listeningIdx, setListeningIdx] = useState<number | null>(null);
   const [pronResults, setPronResults] = useState<
     Record<number, PronunciationResult>
   >({});
   const stopMicRef = useRef<(() => void) | null>(null);
 
-  // Voice Shadowing Recorder (Record & Listen to yourself!)
   const [recordingIdx, setRecordingIdx] = useState<number | null>(null);
   const [recordedAudioUrls, setRecordedAudioUrls] = useState<Record<number, string>>({});
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
 
-  // Online Room Modal & Sync State
   const [roomModalOpen, setRoomModalOpen] = useState(false);
   const [room, setRoom] = useState<RoomData | null>(null);
   const [myRole, setMyRole] = useState<SpeakerRole>("A");
@@ -84,7 +85,6 @@ export function ChatRoleplaySection({
   const [copied, setCopied] = useState(false);
 
   const autoPlayRef = useRef(false);
-  const feedRef = useRef<HTMLDivElement | null>(null);
 
   const stopAutoPlay = () => {
     autoPlayRef.current = false;
@@ -110,7 +110,6 @@ export function ChatRoleplaySection({
     stopMicRef.current?.();
   }, [topic.id]);
 
-  // Check URL ?room=SD-XXXX on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -121,7 +120,6 @@ export function ChatRoleplaySection({
     }
   }, []);
 
-  // Poll active online room every 2 seconds
   useEffect(() => {
     if (!room) return;
     const interval = setInterval(async () => {
@@ -159,11 +157,9 @@ export function ChatRoleplaySection({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
       audioChunksRef.current = [];
-
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
       };
-
       recorder.onstop = () => {
         const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
         const url = URL.createObjectURL(blob);
@@ -171,14 +167,13 @@ export function ChatRoleplaySection({
         stream.getTracks().forEach((t) => t.stop());
         setRecordingIdx(null);
         onActivityCompleted(1, 10);
-        onToast("تم حفظ تسجيلك — اضغط «اسمع صوتك» للمقارنة! 🎧");
+        onToast("تم حفظ التسجيل — يمكنك الاستماع لصوتك الآن");
       };
-
       mediaRecorderRef.current = recorder;
       recorder.start();
       setRecordingIdx(idx);
     } catch {
-      onToast("يرجى السماح بصلاحية الميكروفون لتسجيل صوتك.");
+      onToast("يرجى السماح بصلاحية الميكروفون.");
     }
   };
 
@@ -205,10 +200,10 @@ export function ChatRoleplaySection({
         setRoom(data.room);
         setFocusRole(myRole);
         setRoomModalOpen(false);
-        onToast(`تم إنشاء الغرفة ${data.room.code} — شارك الكود مع صاحبك!`);
+        onToast(`تم إنشاء الغرفة ${data.room.code}`);
       }
     } catch {
-      onToast("تعذر إنشاء الغرفة، حاول مرة أخرى.");
+      onToast("تعذر إنشاء الغرفة.");
     }
   };
 
@@ -239,9 +234,9 @@ export function ChatRoleplaySection({
         onSelectTopic(data.room.topicId);
       }
       setRoomModalOpen(false);
-      onToast(`انضممت للغرفة ${data.room.code} بنجاح!`);
+      onToast(`تم الانضمام للغرفة ${data.room.code}`);
     } catch {
-      onToast("تعذر الانضمام للغرفة.");
+      onToast("تعذر الانضمام.");
     }
   };
 
@@ -270,7 +265,7 @@ export function ChatRoleplaySection({
     const url = `${window.location.origin}/?room=${room.code}`;
     navigator.clipboard?.writeText(url);
     setCopied(true);
-    onToast("تم نسخ رابط الغرفة!");
+    onToast("تم نسخ رابط الغرفة");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -301,7 +296,7 @@ export function ChatRoleplaySection({
         setPronResults((prev) => ({ ...prev, [idx]: res }));
         if (res.accuracy >= 70) {
           onActivityCompleted(1, 15);
-          onToast(`ممتاز! دقة النطق ${res.accuracy}% (+15 XP) 🎤`);
+          onToast(`دقة النطق ${res.accuracy}%`);
           if (room && room.activeIndex === idx && idx + 1 < topic.dialogue.length) {
             syncRoomTurn(idx + 1);
           }
@@ -324,9 +319,7 @@ export function ChatRoleplaySection({
     const playNext = () => {
       if (!autoPlayRef.current) return;
       if (idx >= topic.dialogue.length) {
-        autoPlayRef.current = false;
-        setIsAutoPlaying(false);
-        setSpeakingMsgIdx(null);
+        stopAutoPlay();
         return;
       }
       const current = idx;
@@ -338,11 +331,8 @@ export function ChatRoleplaySection({
         rate: speechRate,
         accent,
         onEnd: () => {
-          if (autoPlayRef.current) {
-            setTimeout(playNext, 420);
-          } else {
-            setSpeakingMsgIdx(null);
-          }
+          if (autoPlayRef.current) setTimeout(playNext, 420);
+          else setSpeakingMsgIdx(null);
         },
       });
     };
@@ -352,36 +342,32 @@ export function ChatRoleplaySection({
   const total = topic.dialogue.length;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Live Room Active Banner */}
+    <div className="flex flex-col gap-3.5">
+      {/* Live Room Status Strip */}
       {room && (
-        <div className="animate-pop-in flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-700 dark:text-emerald-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-              <span>غرفة لايف: {room.code}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-500/30 bg-blue-500/5 px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400">
+              <span className="h-2 w-2 rounded-full bg-blue-600" />
+              <span>غرفة {room.code}</span>
             </span>
-            <span className="rounded-lg bg-white/80 px-2 py-0.5 font-bold text-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
-              دورك: {topic.roles[myRole].nameAr}
-            </span>
-            <span className="text-zinc-600 dark:text-zinc-300">
-              {room.players.A || "بانتظار A"} vs {room.players.B || "بانتظار B"}
+            <span className="text-neutral-500">
+              دورك: <strong className="text-neutral-900 dark:text-neutral-100">{topic.roles[myRole].nameAr}</strong>
             </span>
           </div>
-
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleCopyRoomLink}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-700 cursor-pointer"
             >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               <span>{copied ? "تم النسخ" : "نسخ الرابط"}</span>
             </button>
             <button
               type="button"
               onClick={() => setRoom(null)}
-              className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 font-bold text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 cursor-pointer"
+              className="text-xs font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200 cursor-pointer"
             >
               خروج
             </button>
@@ -389,81 +375,67 @@ export function ChatRoleplaySection({
         </div>
       )}
 
-      {/* Pro Messaging Studio Shell */}
-      <div className="pro-card overflow-hidden rounded-3xl">
-        {/* Chat Header */}
-        <div className="flex flex-col gap-3 border-b border-zinc-200/80 px-4 py-3.5 dark:border-zinc-800 sm:px-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center -space-x-2 space-x-reverse">
-                <div className="grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-zinc-100 text-base shadow-xs dark:border-[#121216] dark:bg-zinc-800">
-                  {topic.roles.A.avatar}
-                </div>
-                <div className="grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-emerald-50 text-base shadow-xs dark:border-[#121216] dark:bg-emerald-950">
-                  {topic.roles.B.avatar}
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-extrabold text-zinc-900 dark:text-white">
-                    {topic.titleAr}
-                  </h4>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    <span>{total} رسائل</span>
-                  </span>
-                </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {topic.roles.A.nameAr} و{topic.roles.B.nameAr}
-                </p>
-              </div>
+      {/* Clean Modern Messaging Container */}
+      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#141414]">
+        {/* Quiet Header Toolbar */}
+        <div className="flex flex-col gap-3 border-b border-neutral-200 px-4 py-3.5 dark:border-neutral-800 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-neutral-500">
+              <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                {topic.roles.A.nameAr}
+              </span>
+              <span>·</span>
+              <span className="font-semibold text-blue-600 dark:text-blue-400">
+                {topic.roles.B.nameAr}
+              </span>
+              <span className="text-neutral-400">({total} رسائل)</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setRoomModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-700 transition hover:border-emerald-500 hover:text-emerald-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
               >
-                <Users className="h-3.5 w-3.5 text-emerald-500" />
+                <Users className="h-3.5 w-3.5" />
                 <span>غرفة مع صديق</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleAutoPlayFull}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                   isAutoPlaying
-                    ? "bg-rose-500/10 text-rose-600 ring-1 ring-rose-500/30 dark:text-rose-400"
-                    : "bg-emerald-600 text-white shadow-xs hover:bg-emerald-500"
+                    ? "bg-red-600 text-white"
+                    : "bg-blue-600 text-white hover:bg-blue-700"
                 }`}
               >
                 {isAutoPlaying ? (
                   <>
-                    <Square className="h-3.5 w-3.5 fill-current" />
-                    <span>إيقاف الاستماع</span>
+                    <Square className="h-3 w-3 fill-current" />
+                    <span>إيقاف</span>
                   </>
                 ) : (
                   <>
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>استمع للمحادثة كاملة</span>
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>استمع للكل</span>
                   </>
                 )}
               </button>
             </div>
           </div>
 
-          {/* Slim Inline Role Focus & Shadowing Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-2.5 dark:border-zinc-800/80">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold text-zinc-400">تركيز على:</span>
+          {/* Slim Role Focus + Peek Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-2.5 dark:border-neutral-800/80">
+            <div className="flex items-center gap-1 text-xs">
+              <span className="ml-1 text-[11px] text-neutral-400">الدور:</span>
               <button
                 type="button"
                 onClick={() => setFocusRole("ALL")}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                   focusRole === "ALL"
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                    : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400"
+                    ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                    : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 }`}
               >
                 الكل
@@ -471,24 +443,24 @@ export function ChatRoleplaySection({
               <button
                 type="button"
                 onClick={() => setFocusRole("A")}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                   focusRole === "A"
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                    : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400"
+                    ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                    : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 }`}
               >
-                {topic.roles.A.avatar} {topic.roles.A.nameAr}
+                {topic.roles.A.nameAr}
               </button>
               <button
                 type="button"
                 onClick={() => setFocusRole("B")}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                   focusRole === "B"
-                    ? "bg-emerald-600 text-white"
-                    : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400"
+                    ? "bg-blue-600 text-white"
+                    : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 }`}
               >
-                {topic.roles.B.avatar} {topic.roles.B.nameAr}
+                {topic.roles.B.nameAr}
               </button>
             </div>
 
@@ -498,23 +470,20 @@ export function ChatRoleplaySection({
                 setHideFocusEnglish((v) => !v);
                 setPeekedIndices(new Set());
               }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                 hideFocusEnglish
-                  ? "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                  : "text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
               }`}
             >
-              {hideFocusEnglish ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-              <span>{hideFocusEnglish ? "وضع التسميع مفعّل" : "إخفاء الإنجليزي للتسميع"}</span>
+              {hideFocusEnglish ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              <span>{hideFocusEnglish ? "إظهار النص" : "إخفاء للتسميع"}</span>
             </button>
           </div>
         </div>
 
-        {/* Messages Canvas */}
-        <div
-          ref={feedRef}
-          className="chat-canvas flex max-h-[65vh] min-h-[360px] flex-col gap-3.5 overflow-y-auto p-3.5 sm:max-h-[620px] sm:min-h-[420px] sm:gap-4 sm:p-6"
-        >
+        {/* Clean Solid Messaging Feed */}
+        <div className="flex max-h-[65vh] min-h-[380px] flex-col gap-4 overflow-y-auto bg-neutral-50/70 p-4 dark:bg-[#0d0d0d] sm:max-h-[620px] sm:p-6">
           {topic.dialogue.map((msg, i) => {
             const role = topic.roles[msg.speaker];
             const isSpeaking = speakingMsgIdx === i;
@@ -533,106 +502,57 @@ export function ChatRoleplaySection({
             return (
               <div
                 key={`${topic.id}-msg-${i}`}
-                className={`animate-pop-in flex max-w-[94%] items-end gap-2 transition-opacity sm:max-w-[78%] sm:gap-3 ${
+                className={`animate-fade-up flex max-w-[92%] items-start gap-2.5 transition-opacity sm:max-w-[76%] ${
                   msg.speaker === "A"
                     ? "self-start flex-row"
                     : "self-end flex-row-reverse"
-                } ${isDimmed ? "opacity-45 hover:opacity-95" : "opacity-100"}`}
+                } ${isDimmed ? "opacity-40 hover:opacity-90" : "opacity-100"}`}
               >
+                {/* Crisp Typographic Monogram Avatar — zero emojis */}
                 <div
                   title={role.nameAr}
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-zinc-200 bg-white text-sm shadow-xs dark:border-zinc-700 dark:bg-zinc-800 sm:h-9 sm:w-9 sm:text-base"
+                  className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold sm:h-8 sm:w-8 ${
+                    msg.speaker === "A"
+                      ? "border border-neutral-200 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+                      : "bg-blue-600 text-white"
+                  }`}
                 >
-                  {role.avatar}
+                  {getInitial(role.name, msg.speaker)}
                 </div>
 
+                {/* Message Bubble */}
                 <div
-                  className={`flex flex-col gap-1.5 rounded-2xl border px-3.5 py-3 transition-all sm:gap-2 sm:px-4 sm:py-3.5 ${
+                  className={`flex flex-col gap-2 rounded-2xl border px-4 py-3 transition ${
                     msg.speaker === "A"
-                      ? "rounded-br-sm border-zinc-200/90 bg-white shadow-xs dark:border-zinc-800 dark:bg-[#17171d]"
-                      : "rounded-bl-sm border-emerald-200/80 bg-emerald-50/90 shadow-xs dark:border-emerald-500/25 dark:bg-emerald-950/45"
+                      ? "rounded-tr-sm border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#161616]"
+                      : "rounded-tl-sm border-blue-200/80 bg-blue-50/60 dark:border-blue-900/60 dark:bg-blue-950/25"
                   } ${
                     isSpeaking || isListening || isRecording || isRoomActive
-                      ? "ring-2 ring-emerald-500 shadow-md shadow-emerald-500/15"
+                      ? "ring-2 ring-blue-500/70"
                       : ""
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`text-[11px] font-extrabold ${
-                          msg.speaker === "A"
-                            ? "text-zinc-800 dark:text-zinc-200"
-                            : "text-emerald-700 dark:text-emerald-400"
-                        }`}
-                      >
-                        {role.nameAr}
-                      </span>
-                      <span dir="ltr" className="text-[10px] font-semibold text-zinc-400">
-                        ({role.name})
-                      </span>
-                      {isRoomActive && (
-                        <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                          الدور الحالي
-                        </span>
-                      )}
-                    </div>
+                  <div className="flex items-center justify-between gap-4">
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        msg.speaker === "A"
+                          ? "text-neutral-500 dark:text-neutral-400"
+                          : "text-blue-600 dark:text-blue-400"
+                      }`}
+                    >
+                      {role.nameAr}
+                    </span>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {/* Voice Shadowing Record / Playback */}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleVoiceRecord(i)}
-                        title={isRecording ? "إيقاف التسجيل" : "سجّل صوتك واسمعه"}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
-                          isRecording
-                            ? "animate-pulse bg-amber-600 text-white"
-                            : "bg-zinc-100 text-zinc-600 hover:bg-amber-500 hover:text-white dark:bg-zinc-800/90 dark:text-zinc-300"
-                        }`}
-                      >
-                        <Radio className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">
-                          {isRecording ? "إيقاف" : "سجّل"}
-                        </span>
-                      </button>
-
-                      {recordedUrl && (
-                        <button
-                          type="button"
-                          onClick={() => playRecordedVoice(recordedUrl)}
-                          title="اسمع تسجيل صوتك"
-                          className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] font-bold text-amber-700 hover:bg-amber-500 hover:text-white dark:text-amber-300 cursor-pointer"
-                        >
-                          <Headphones className="h-3.5 w-3.5" />
-                          <span className="hidden sm:inline">صوتك</span>
-                        </button>
-                      )}
-
-                      {/* Mic Pronunciation Score */}
-                      <button
-                        type="button"
-                        onClick={() => handleMicCheck(i, msg.en)}
-                        title="اختبر دقة نطقك بالميكروفون"
-                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
-                          isListening
-                            ? "animate-pulse bg-rose-600 text-white"
-                            : "bg-zinc-100 text-zinc-600 hover:bg-rose-500 hover:text-white dark:bg-zinc-800/90 dark:text-zinc-300"
-                        }`}
-                      >
-                        <Mic className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">
-                          {isListening ? "تكلم..." : "انطق"}
-                        </span>
-                      </button>
-
-                      {/* Native Audio */}
+                    {/* Quiet Compact Icon Controls */}
+                    <div className="flex items-center gap-0.5">
                       <button
                         type="button"
                         onClick={() => playMessage(i, msg.en, msg.speaker)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                        title="استمع للجملة"
+                        className={`grid h-7 w-7 place-items-center rounded-md transition cursor-pointer ${
                           isSpeaking
-                            ? "bg-emerald-600 text-white shadow-sm shadow-emerald-500/30"
-                            : "bg-zinc-100 text-zinc-700 hover:bg-emerald-600 hover:text-white dark:bg-zinc-800/90 dark:text-zinc-200 dark:hover:bg-emerald-600"
+                            ? "bg-blue-600 text-white"
+                            : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
                         }`}
                       >
                         {isSpeaking ? (
@@ -644,19 +564,53 @@ export function ChatRoleplaySection({
                         ) : (
                           <Volume2 className="h-3.5 w-3.5" />
                         )}
-                        <span>{isSpeaking ? "جاري النطق" : "استمع"}</span>
                       </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleMicCheck(i, msg.en)}
+                        title="اختبر نطقك بالميكروفون"
+                        className={`grid h-7 w-7 place-items-center rounded-md transition cursor-pointer ${
+                          isListening
+                            ? "bg-red-600 text-white"
+                            : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                        }`}
+                      >
+                        <Mic className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleVoiceRecord(i)}
+                        title={isRecording ? "إيقاف التسجيل" : "سجّل صوتك"}
+                        className={`grid h-7 w-7 place-items-center rounded-md transition cursor-pointer ${
+                          isRecording
+                            ? "bg-amber-600 text-white"
+                            : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                        }`}
+                      >
+                        <Radio className="h-3.5 w-3.5" />
+                      </button>
+
+                      {recordedUrl && (
+                        <button
+                          type="button"
+                          onClick={() => playRecordedVoice(recordedUrl)}
+                          title="استمع لتسجيلك"
+                          className="grid h-7 w-7 place-items-center rounded-md bg-amber-500/15 text-amber-600 hover:bg-amber-500 hover:text-white dark:text-amber-400 cursor-pointer"
+                        >
+                          <Headphones className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
 
                   {shouldBlurEnglish ? (
                     <p
                       dir="ltr"
-                      onClick={() =>
-                        setPeekedIndices((prev) => new Set(prev).add(i))
-                      }
-                      title="اضغط لكشف الجملة الإنجليزية"
-                      className="cursor-pointer select-none text-[1.03rem] font-bold leading-relaxed blur-[7px]"
+                      onClick={() => setPeekedIndices((prev) => new Set(prev).add(i))}
+                      title="اضغط لكشف الجملة"
+                      className="cursor-pointer select-none text-[15px] font-semibold leading-relaxed blur-[6px]"
                     >
                       {msg.en}
                     </p>
@@ -664,46 +618,38 @@ export function ChatRoleplaySection({
                     <p
                       dir="ltr"
                       onClick={() => playMessage(i, msg.en, msg.speaker)}
-                      title="اضغط لسماع الجملة كاملة"
-                      className="cursor-pointer text-[1.03rem] font-bold leading-relaxed text-zinc-900 transition hover:text-emerald-600 dark:text-zinc-100 dark:hover:text-emerald-300"
+                      className="cursor-pointer text-[15px] font-semibold leading-relaxed text-neutral-900 transition hover:text-blue-600 dark:text-neutral-50 dark:hover:text-blue-400"
                     >
                       {msg.en}
                     </p>
                   )}
 
                   <p
-                    className={`border-t border-dashed border-zinc-200/90 pt-2 text-sm text-zinc-500 dark:border-zinc-700/70 dark:text-zinc-400 ${
+                    className={`text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400 ${
                       !showTranslation ? "translation-blur" : ""
                     }`}
                   >
                     {msg.ar}
                   </p>
 
-                  {/* Pronunciation Check Result */}
                   {pron && (
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-100/90 px-3 py-2 text-xs dark:bg-zinc-900/80">
-                      <div dir="ltr" className="flex flex-wrap gap-1 font-bold">
+                    <div className="mt-0.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-neutral-100/80 px-2.5 py-1.5 text-xs dark:bg-neutral-900">
+                      <div dir="ltr" className="flex flex-wrap gap-1 font-medium">
                         {pron.words.map((wr, wi) => (
                           <span
                             key={wi}
                             className={
                               wr.matched
                                 ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-rose-500 underline decoration-wavy"
+                                : "text-red-500 underline"
                             }
                           >
                             {wr.word}
                           </span>
                         ))}
                       </div>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                          pron.accuracy >= 75
-                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                            : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                        }`}
-                      >
-                        دقة {pron.accuracy}%
+                      <span className="font-semibold text-neutral-600 dark:text-neutral-300">
+                        {pron.accuracy}%
                       </span>
                     </div>
                   )}
@@ -712,9 +658,9 @@ export function ChatRoleplaySection({
                     <button
                       type="button"
                       onClick={() => syncRoomTurn(i + 1)}
-                      className="mt-1 self-end rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 cursor-pointer"
+                      className="mt-1 self-end rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-700 cursor-pointer"
                     >
-                      خلصت دوري • الرسالة التالية ←
+                      الدور التالي
                     </button>
                   )}
                 </div>
@@ -723,62 +669,57 @@ export function ChatRoleplaySection({
           })}
         </div>
 
-        {/* Bottom Dock */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-[#121216] sm:px-5 sm:py-3.5">
-          <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-            نصيحة: اضغط «سجّل» ثم «صوتك» لمقارنة نطقك بالصوت الأصلي!
+        {/* Quiet Footer */}
+        <div className="flex items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 dark:border-neutral-800 sm:px-5">
+          <span className="text-xs text-neutral-400">
+            اضغط على أي جملة للاستماع، أو استخدم الميكروفون لاختبار نطقك
           </span>
           <button
             type="button"
             onClick={onNextTopic}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500 cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
           >
-            <span>المحادثة التالية</span>
+            <span>الموقف التالي</span>
             <ArrowLeft className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Online Multiplayer Room Modal */}
+      {/* Online Room Modal */}
       {roomModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             onClick={() => setRoomModalOpen(false)}
-            className="fixed inset-0 bg-zinc-950/65 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
           />
-          <div className="pro-card animate-pop-in relative z-10 w-full max-w-md rounded-3xl p-6">
+          <div className="animate-fade-up relative z-10 w-full max-w-sm rounded-xl border border-neutral-200 bg-white p-5 shadow-2xl dark:border-neutral-800 dark:bg-[#141414]">
             <div className="mb-4 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-emerald-500" />
-                <h3 className="text-base font-extrabold">
-                  غرفة تدريب أونلاين مع صديق
-                </h3>
-              </div>
+              <h3 className="text-sm font-bold">غرفة تدريب مع صديق</h3>
               <button
                 type="button"
                 onClick={() => setRoomModalOpen(false)}
-                className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-300 cursor-pointer"
+                className="grid h-7 w-7 place-items-center rounded-md text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-3.5">
               <div>
-                <label className="mb-1 block text-xs font-bold text-zinc-500">
+                <label className="mb-1 block text-xs font-medium text-neutral-500">
                   اسمك
                 </label>
                 <input
                   type="text"
                   value={myNameInput}
                   onChange={(e) => setMyNameInput(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-bold outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900"
+                  className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm outline-none focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-zinc-500">
-                  اختار شخصيتك لإنشاء غرفة جديدة
+                <label className="mb-1.5 block text-xs font-medium text-neutral-500">
+                  شخصيتك
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {(["A", "B"] as SpeakerRole[]).map((r) => (
@@ -786,49 +727,46 @@ export function ChatRoleplaySection({
                       key={r}
                       type="button"
                       onClick={() => setMyRole(r)}
-                      className={`flex items-center justify-center gap-2 rounded-xl border p-2.5 text-xs font-bold transition cursor-pointer ${
+                      className={`rounded-lg border py-2 text-xs font-medium transition cursor-pointer ${
                         myRole === r
-                          ? "border-emerald-600 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
-                          : "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                          ? "border-blue-600 bg-blue-600/10 text-blue-600 dark:text-blue-400"
+                          : "border-neutral-200 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300"
                       }`}
                     >
-                      <span>{topic.roles[r].avatar}</span>
-                      <span>{topic.roles[r].nameAr}</span>
+                      {topic.roles[r].nameAr}
                     </button>
                   ))}
                 </div>
                 <button
                   type="button"
                   onClick={handleCreateRoom}
-                  className="mt-2.5 w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 cursor-pointer"
+                  className="mt-2.5 w-full rounded-lg bg-blue-600 py-2 text-xs font-medium text-white hover:bg-blue-700 cursor-pointer"
                 >
-                  إنشاء غرفة جديدة
+                  إنشاء غرفة
                 </button>
               </div>
 
-              <div className="relative my-1 flex items-center justify-center">
-                <div className="w-full border-t border-zinc-200 dark:border-zinc-800" />
-                <span className="absolute bg-white px-3 text-xs font-bold text-zinc-400 dark:bg-[#121216]">
-                  أو انضم لغرفة صديقك
-                </span>
-              </div>
-
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={joinCodeInput}
-                  onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-                  placeholder="SD-1234"
-                  className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-center font-mono text-sm font-bold uppercase outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900"
-                />
-                <button
-                  type="button"
-                  onClick={handleJoinRoom}
-                  className="rounded-xl bg-zinc-900 px-5 py-2 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 cursor-pointer"
-                >
-                  انضمام
-                </button>
+              <div className="border-t border-neutral-200 pt-3.5 dark:border-neutral-800">
+                <label className="mb-1.5 block text-xs font-medium text-neutral-500">
+                  أو انضم بكود غرفة
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={joinCodeInput}
+                    onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
+                    placeholder="SD-1234"
+                    className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-center font-mono text-xs font-semibold uppercase outline-none dark:border-neutral-800 dark:bg-neutral-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleJoinRoom}
+                    className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 cursor-pointer"
+                  >
+                    انضمام
+                  </button>
+                </div>
               </div>
             </div>
           </div>
