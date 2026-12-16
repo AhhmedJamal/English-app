@@ -175,14 +175,14 @@ export function QuizPanel({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       {/* Mode Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-xs dark:border-slate-800 dark:bg-[#0d1324]">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-200/90 bg-white p-1.5 shadow-xs dark:border-zinc-800 dark:bg-[#121216]">
         <button
           type="button"
           onClick={() => setMode("mcq")}
           className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer sm:text-sm ${
             mode === "mcq"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              ? "bg-emerald-600 text-white shadow-xs"
+              : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
           }`}
         >
           <Sparkles className="h-4 w-4" />
@@ -193,8 +193,8 @@ export function QuizPanel({
           onClick={() => setMode("builder")}
           className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer sm:text-sm ${
             mode === "builder"
-              ? "bg-indigo-600 text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              ? "bg-emerald-600 text-white shadow-xs"
+              : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
           }`}
         >
           <Puzzle className="h-4 w-4" />
@@ -213,7 +213,7 @@ export function QuizPanel({
               <h3 className="text-xl font-extrabold">
                 نتيجتك: {mcqScore} من {mcqQuestions.length}
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 {mcqScore === mcqQuestions.length
                   ? "ممتاز! إتقان كامل لكلمات الموقف ده!"
                   : "أداء رائع! جرب تاني عشان تجيب الدرجة النهائية."}
@@ -221,7 +221,7 @@ export function QuizPanel({
               <button
                 type="button"
                 onClick={resetMcq}
-                className="mt-2 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-500 cursor-pointer"
+                className="mt-2 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>إعادة الاختبار</span>
@@ -230,7 +230,7 @@ export function QuizPanel({
           ) : (
             currentMcq && (
               <div className="flex flex-col gap-5">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                <div className="flex items-center justify-between text-xs font-bold text-zinc-500">
                   <span>
                     سؤال {mcqIdx + 1} من {mcqQuestions.length}
                   </span>
@@ -239,13 +239,13 @@ export function QuizPanel({
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-6 text-center dark:border-slate-800 dark:bg-slate-900/70">
-                  <span className="text-xs font-bold text-slate-400">
+                <div className="flex flex-col items-center gap-3 rounded-2xl border border-zinc-200/80 bg-zinc-50/90 p-6 text-center dark:border-zinc-800 dark:bg-zinc-900/70">
+                  <span className="text-xs font-bold text-zinc-400">
                     اختر المعنى الصحيح لهذه الكلمة:
                   </span>
                   <div
                     dir="ltr"
-                    className="text-2xl font-extrabold text-slate-900 dark:text-white sm:text-3xl"
+                    className="text-2xl font-extrabold text-zinc-900 dark:text-white sm:text-3xl"
                   >
                     {currentMcq.en}
                   </div>
@@ -254,7 +254,7 @@ export function QuizPanel({
                     onClick={() =>
                       speakText(currentMcq.en, { rate: speechRate, accent })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500/10 px-3.5 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-600 hover:text-white dark:text-indigo-300 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/10 px-3.5 py-1.5 text-xs font-bold text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-300 cursor-pointer"
                   >
                     <Volume2 className="h-4 w-4" />
                     <span>استمع للكلمة</span>
@@ -266,7 +266,7 @@ export function QuizPanel({
                     const isPicked = mcqSelected === opt;
                     const isRight = opt === currentMcq.ar;
                     let cls =
-                      "border-slate-200 bg-white text-slate-800 hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-100";
+                      "border-zinc-200 bg-white text-zinc-800 hover:border-emerald-400 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100";
                     if (mcqSelected) {
                       if (isRight) {
                         cls =
@@ -276,7 +276,7 @@ export function QuizPanel({
                           "border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300";
                       } else {
                         cls =
-                          "border-slate-200/60 bg-slate-50/50 text-slate-400 dark:border-slate-800/50 dark:bg-slate-900/30";
+                          "border-zinc-200/60 bg-zinc-50/50 text-zinc-400 dark:border-zinc-800/50 dark:bg-zinc-900/30";
                       }
                     }
 
@@ -303,7 +303,7 @@ export function QuizPanel({
                   <button
                     type="button"
                     onClick={handleNextMcq}
-                    className="self-end rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-500 cursor-pointer"
+                    className="self-end rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 cursor-pointer"
                   >
                     {mcqIdx + 1 >= mcqQuestions.length
                       ? "عرض النتيجة"
@@ -330,7 +330,7 @@ export function QuizPanel({
               <button
                 type="button"
                 onClick={resetBuilder}
-                className="mt-2 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-500 cursor-pointer"
+                className="mt-2 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>العب مرة تانية</span>
@@ -339,7 +339,7 @@ export function QuizPanel({
           ) : (
             currentBuilder && (
               <div className="flex flex-col gap-5">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                <div className="flex items-center justify-between text-xs font-bold text-zinc-500">
                   <span>
                     جملة {builderIdx + 1} من {builderQuestions.length}
                   </span>
@@ -348,7 +348,7 @@ export function QuizPanel({
                     onClick={() =>
                       speakText(currentBuilder.en, { rate: speechRate, accent })
                     }
-                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/10 px-2.5 py-1 text-indigo-600 dark:text-indigo-300 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2.5 py-1 text-emerald-600 dark:text-emerald-300 cursor-pointer"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
                     <span>تلميح صوتي</span>
@@ -356,11 +356,11 @@ export function QuizPanel({
                 </div>
 
                 {/* Arabic Prompt */}
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/90 p-4 text-center dark:border-slate-800 dark:bg-slate-900/70">
-                  <div className="mb-1 text-[11px] font-bold text-slate-400">
+                <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/90 p-4 text-center dark:border-zinc-800 dark:bg-zinc-900/70">
+                  <div className="mb-1 text-[11px] font-bold text-zinc-400">
                     رتّب الكلمات لتكوين هذه الجملة بالإنجليزية:
                   </div>
-                  <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-base font-extrabold text-zinc-900 dark:text-white">
                     {currentBuilder.ar}
                   </div>
                 </div>
@@ -373,11 +373,11 @@ export function QuizPanel({
                       ? "border-emerald-500 bg-emerald-500/10"
                       : builderStatus === "wrong"
                       ? "border-rose-500 bg-rose-500/10"
-                      : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950/60"
+                      : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950/60"
                   }`}
                 >
                   {pickedIndices.length === 0 ? (
-                    <span className="w-full text-center text-xs font-medium text-slate-400">
+                    <span className="w-full text-center text-xs font-medium text-zinc-400">
                       اضغط على الكلمات بالأسفل لترتيب الجملة...
                     </span>
                   ) : (
@@ -386,7 +386,7 @@ export function QuizPanel({
                         key={`picked-${pos}`}
                         type="button"
                         onClick={() => handlePickToken(pos)}
-                        className="rounded-xl bg-indigo-600 px-3 py-1.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 cursor-pointer"
+                        className="rounded-xl bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-500 cursor-pointer"
                       >
                         {currentBuilder.scrambled[pos]?.word}
                       </button>
@@ -406,8 +406,8 @@ export function QuizPanel({
                         onClick={() => handlePickToken(pos)}
                         className={`rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
                           used
-                            ? "border-slate-200/50 bg-slate-100 text-transparent dark:border-slate-800/50 dark:bg-slate-900/40"
-                            : "border-slate-200 bg-white text-slate-800 shadow-xs hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer"
+                            ? "border-zinc-200/50 bg-zinc-100 text-transparent dark:border-zinc-800/50 dark:bg-zinc-900/40"
+                            : "border-zinc-200 bg-white text-zinc-800 shadow-xs hover:border-emerald-500 hover:text-emerald-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 cursor-pointer"
                         }`}
                       >
                         {item.word}
@@ -435,7 +435,7 @@ export function QuizPanel({
                       setPickedIndices([]);
                       setBuilderStatus("idle");
                     }}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 cursor-pointer"
+                    className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 cursor-pointer"
                   >
                     مسح الترتيب
                   </button>
@@ -455,7 +455,7 @@ export function QuizPanel({
                       type="button"
                       disabled={pickedIndices.length !== currentBuilder.tokens.length}
                       onClick={handleCheckBuilder}
-                      className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40 cursor-pointer"
+                      className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-500 disabled:opacity-40 cursor-pointer"
                     >
                       تحقق من الإجابة
                     </button>

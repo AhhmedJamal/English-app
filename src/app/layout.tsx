@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#059669",
   width: "device-width",
   initialScale: 1,
 };
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "SpeakDaily | منصة المحادثات اليومية بالإنجليزية",
   description:
-    "منصة تفاعلية لتعلم أهم المحادثات اليومية بالإنجليزية: كلمات وجمل مع نطق صوتي أمريكي وبريطاني، اختبار النطق بالميكروفون، وغرف تدريب أونلاين.",
+    "منصة احترافية لتعلم المحادثات اليومية بالإنجليزية: 20 موقف يومي، نطق أمريكي وبريطاني، اختبار النطق بالميكروفون، مسجل صوت للمقارنة، وغرف تدريب أونلاين.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
@@ -37,8 +37,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${cairo.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+    <html
+      lang="ar"
+      dir="rtl"
+      suppressHydrationWarning
+      className={`${cairo.variable} ${jakarta.variable}`}
+    >
+      <body className="min-h-screen antialiased transition-colors duration-200">
         {children}
       </body>
     </html>

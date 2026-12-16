@@ -202,7 +202,7 @@ export function StudySection({
     <div className="flex flex-col gap-5">
       {/* Sub-navigation Toolbar */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="grid w-full grid-cols-4 gap-1 rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0d1324] sm:flex sm:w-auto sm:gap-1.5">
+        <div className="grid w-full grid-cols-4 gap-1 rounded-xl border border-zinc-200/90 bg-white p-1 shadow-xs dark:border-zinc-800 dark:bg-[#121216] sm:flex sm:w-auto sm:gap-1.5">
           <button
             type="button"
             onClick={() => {
@@ -211,8 +211,8 @@ export function StudySection({
             }}
             className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
               subtab === "words"
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             <BookText className="hidden h-4 w-4 sm:inline" />
@@ -221,7 +221,7 @@ export function StudySection({
               className={`hidden rounded-md px-1.5 py-0.5 text-[11px] md:inline ${
                 subtab === "words"
                   ? "bg-white/20 text-white"
-                  : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
               }`}
             >
               {topic.words.length}
@@ -236,8 +236,8 @@ export function StudySection({
             }}
             className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
               subtab === "sentences"
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             <MessageSquareQuote className="hidden h-4 w-4 sm:inline" />
@@ -246,7 +246,7 @@ export function StudySection({
               className={`hidden rounded-md px-1.5 py-0.5 text-[11px] md:inline ${
                 subtab === "sentences"
                   ? "bg-white/20 text-white"
-                  : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
               }`}
             >
               {topic.sentences.length}
@@ -261,8 +261,8 @@ export function StudySection({
             }}
             className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
               subtab === "flashcards"
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             <Layers className="hidden h-4 w-4 sm:inline" />
@@ -277,8 +277,8 @@ export function StudySection({
             }}
             className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition cursor-pointer sm:gap-1.5 sm:px-3.5 sm:text-sm ${
               subtab === "quiz"
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             <Trophy className="hidden h-4 w-4 sm:inline" />
@@ -294,7 +294,7 @@ export function StudySection({
               className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition sm:flex-none cursor-pointer ${
                 onlyFavorites
                   ? "border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0d1324] dark:text-slate-300"
+                  : "border-zinc-200 bg-white text-zinc-600 hover:border-amber-400 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-300"
               }`}
             >
               <Star className={`h-3.5 w-3.5 ${onlyFavorites ? "fill-current" : ""}`} />
@@ -309,7 +309,7 @@ export function StudySection({
               className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition sm:flex-none cursor-pointer ${
                 isPlayingAll
                   ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-[#0d1324] dark:text-slate-200"
+                  : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-400 hover:text-emerald-600 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200"
               }`}
             >
               {isPlayingAll ? (
@@ -332,7 +332,7 @@ export function StudySection({
       {subtab === "words" && (
         <>
           {displayedWords.length === 0 ? (
-            <div className="pro-card rounded-2xl p-10 text-center text-sm text-slate-500">
+            <div className="pro-card rounded-2xl p-10 text-center text-sm text-zinc-500">
               مفيش كلمات في المفضلة للموقف ده لسه — اضغط على النجمة ⭐ في أي كلمة عشان تحفظها هنا للمراجعة!
             </div>
           ) : (
@@ -349,10 +349,10 @@ export function StudySection({
                     key={key}
                     className={`group flex flex-col gap-3 rounded-2xl border p-5 transition-all ${
                       isSpeakingWord || isSpeakingEx
-                        ? "border-indigo-500 bg-white ring-2 ring-indigo-500/20 dark:bg-[#0d1324]"
+                        ? "border-emerald-500 bg-white ring-2 ring-emerald-500/20 dark:bg-[#121216]"
                         : isLearned
-                        ? "border-emerald-500/40 bg-white dark:border-emerald-500/30 dark:bg-[#0d1324]"
-                        : "border-slate-200/90 bg-white hover:border-indigo-400/60 hover:shadow-md dark:border-slate-800/90 dark:bg-[#0d1324] dark:hover:border-indigo-500/40"
+                        ? "border-emerald-500/40 bg-white dark:border-emerald-500/30 dark:bg-[#121216]"
+                        : "border-zinc-200/90 bg-white hover:border-emerald-400/60 hover:shadow-md dark:border-zinc-800/90 dark:bg-[#121216] dark:hover:border-emerald-500/40"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -360,11 +360,11 @@ export function StudySection({
                         <h3
                           dir="ltr"
                           onClick={() => playSingle(`word-${idx}`, w.en)}
-                          className="cursor-pointer text-lg font-extrabold tracking-tight text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
+                          className="cursor-pointer text-lg font-extrabold tracking-tight text-zinc-900 transition hover:text-emerald-600 dark:text-white dark:hover:text-emerald-400"
                         >
                           {w.en}
                         </h3>
-                        <span className="mt-1 inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800/90 dark:text-slate-300">
+                        <span className="mt-1 inline-block rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-300">
                           النطق: {w.ipa}
                         </span>
                       </div>
@@ -377,7 +377,7 @@ export function StudySection({
                           className={`grid h-9 w-9 place-items-center rounded-xl border transition cursor-pointer ${
                             isFav
                               ? "border-amber-400/50 bg-amber-500/15 text-amber-500"
-                              : "border-slate-200/80 bg-slate-50 text-slate-400 hover:text-amber-500 dark:border-slate-800 dark:bg-slate-900"
+                              : "border-zinc-200/80 bg-zinc-50 text-zinc-400 hover:text-amber-500 dark:border-zinc-800 dark:bg-zinc-900"
                           }`}
                         >
                           <Star className={`h-4 w-4 ${isFav ? "fill-current" : ""}`} />
@@ -389,8 +389,8 @@ export function StudySection({
                           title="استمع لنطق الكلمة"
                           className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition cursor-pointer ${
                             isSpeakingWord
-                              ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/30"
-                              : "bg-indigo-500/10 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:text-indigo-400"
+                              ? "bg-emerald-600 text-white shadow-md shadow-emerald-500/30"
+                              : "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-400"
                           }`}
                         >
                           {isSpeakingWord ? (
@@ -407,7 +407,7 @@ export function StudySection({
                     </div>
 
                     <div
-                      className={`text-base font-bold text-indigo-600 dark:text-indigo-400 ${
+                      className={`text-base font-bold text-emerald-600 dark:text-emerald-400 ${
                         !showTranslation ? "translation-blur" : ""
                       }`}
                     >
@@ -415,18 +415,18 @@ export function StudySection({
                     </div>
 
                     {/* Example Sentence */}
-                    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200/70 bg-slate-50/90 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+                    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-zinc-200/70 bg-zinc-50/90 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/70">
                       <div className="flex flex-1 flex-col gap-1">
                         <p
                           dir="ltr"
                           onClick={() => playSingle(`ex-${idx}`, w.example)}
                           title="اضغط لسماع المثال كامل"
-                          className="cursor-pointer text-xs font-medium leading-relaxed text-slate-700 transition hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-300 sm:text-sm"
+                          className="cursor-pointer text-xs font-medium leading-relaxed text-zinc-700 transition hover:text-emerald-600 dark:text-zinc-200 dark:hover:text-emerald-300 sm:text-sm"
                         >
                           {w.example}
                         </p>
                         <p
-                          className={`text-[11px] text-slate-500 dark:text-slate-400 ${
+                          className={`text-[11px] text-zinc-500 dark:text-zinc-400 ${
                             !showTranslation ? "translation-blur" : ""
                           }`}
                         >
@@ -439,22 +439,22 @@ export function StudySection({
                         title="استمع للمثال كامل"
                         className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition cursor-pointer ${
                           isSpeakingEx
-                            ? "bg-indigo-600 text-white"
-                            : "bg-white text-slate-500 shadow-xs hover:text-indigo-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-indigo-300"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-white text-zinc-500 shadow-xs hover:text-emerald-600 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-emerald-300"
                         }`}
                       >
                         <Volume2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
-                    <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800/80">
+                    <div className="mt-auto flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
                       <button
                         type="button"
                         onClick={() => onToggleLearned(key)}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
                           isLearned
                             ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                            : "text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                            : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                         }`}
                       >
                         {isLearned ? (
@@ -491,12 +491,12 @@ export function StudySection({
             return (
               <article
                 key={key}
-                className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 transition-all dark:bg-[#0d1324] sm:p-5 ${
+                className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 transition-all dark:bg-[#121216] sm:p-5 ${
                   isSpeaking || isListening
-                    ? "border-indigo-500 ring-2 ring-indigo-500/20"
+                    ? "border-emerald-500 ring-2 ring-emerald-500/20"
                     : isLearned
                     ? "border-emerald-500/40 border-r-4 border-r-emerald-500"
-                    : "border-slate-200/90 hover:border-indigo-400/50 dark:border-slate-800/90"
+                    : "border-zinc-200/90 hover:border-emerald-400/50 dark:border-zinc-800/90"
                 }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -504,11 +504,11 @@ export function StudySection({
                     <div className="flex items-center gap-2">
                       <span
                         dir="ltr"
-                        className="rounded-md bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400"
+                        className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400"
                       >
                         {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                      <span className="rounded-md bg-zinc-100 px-2.5 py-0.5 text-[11px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                         {s.tag}
                       </span>
                     </div>
@@ -516,12 +516,12 @@ export function StudySection({
                       dir="ltr"
                       onClick={() => playSingle(`sent-${idx}`, s.en)}
                       title="اضغط لسماع الجملة كاملة"
-                      className="cursor-pointer text-base font-bold text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-300 sm:text-lg"
+                      className="cursor-pointer text-base font-bold text-zinc-900 transition hover:text-emerald-600 dark:text-white dark:hover:text-emerald-300 sm:text-lg"
                     >
                       {s.en}
                     </div>
                     <div
-                      className={`text-sm text-slate-500 dark:text-slate-400 ${
+                      className={`text-sm text-zinc-500 dark:text-zinc-400 ${
                         !showTranslation ? "translation-blur" : ""
                       }`}
                     >
@@ -529,7 +529,7 @@ export function StudySection({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800/80 sm:border-t-0 sm:pt-0">
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 pt-2.5 dark:border-zinc-800/80 sm:border-t-0 sm:pt-0">
                     <button
                       type="button"
                       onClick={() => handleMicCheckSentence(idx, s.en)}
@@ -537,7 +537,7 @@ export function StudySection({
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
                         isListening
                           ? "animate-pulse bg-rose-600 text-white shadow-md shadow-rose-500/30"
-                          : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                          : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-emerald-400 hover:text-emerald-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                       }`}
                     >
                       <Mic className="h-3.5 w-3.5" />
@@ -550,8 +550,8 @@ export function StudySection({
                       title="استمع للجملة كاملة"
                       className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
                         isSpeaking
-                          ? "bg-indigo-600 text-white shadow-md shadow-indigo-500/25"
-                          : "bg-indigo-500/10 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:text-indigo-300"
+                          ? "bg-emerald-600 text-white shadow-md shadow-emerald-500/25"
+                          : "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:text-emerald-300"
                       }`}
                     >
                       {isSpeaking ? (
@@ -572,7 +572,7 @@ export function StudySection({
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
                         isLearned
                           ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                          : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                       }`}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -583,7 +583,7 @@ export function StudySection({
 
                 {/* Mic Pronunciation Feedback */}
                 {pronResult && (
-                  <div className="animate-pop-in flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-900/70">
+                  <div className="animate-pop-in flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3.5 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900/70">
                     <div dir="ltr" className="flex flex-wrap gap-1.5 font-bold">
                       {pronResult.words.map((wr, wi) => (
                         <span
@@ -619,7 +619,7 @@ export function StudySection({
       {subtab === "flashcards" && currentCard && (
         <div className="mx-auto my-2 flex w-full max-w-xl flex-col gap-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2 text-xs font-bold text-zinc-500 dark:text-zinc-400">
               <span>
                 بطاقة {fcIndex + 1} من {topic.words.length}
               </span>
@@ -627,16 +627,16 @@ export function StudySection({
             <button
               type="button"
               onClick={handleShuffle}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-800 dark:bg-[#0d1324] dark:text-slate-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-600 transition hover:border-emerald-400 hover:text-emerald-600 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-300 cursor-pointer"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span>خلط البطاقات</span>
             </button>
           </div>
 
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
               style={{
                 width: `${((fcIndex + 1) / topic.words.length) * 100}%`,
               }}
@@ -655,23 +655,23 @@ export function StudySection({
                   setFcFlipped((f) => !f);
                 }
               }}
-              className={`preserve-3d relative min-h-[320px] w-full cursor-pointer rounded-3xl outline-none transition-transform duration-500 focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`preserve-3d relative min-h-[320px] w-full cursor-pointer rounded-3xl outline-none transition-transform duration-500 focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 fcFlipped ? "rotate-y-180" : ""
               }`}
             >
               {/* Front Face */}
               <div className="backface-hidden pro-card absolute inset-0 flex flex-col items-center justify-center gap-3.5 rounded-3xl p-8 text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-bold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                   <RotateCw className="h-3 w-3" />
                   <span>اضغط لقلب البطاقة</span>
                 </span>
                 <div
                   dir="ltr"
-                  className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl"
+                  className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl"
                 >
                   {currentCard.en}
                 </div>
-                <div className="rounded-lg bg-slate-100 px-3.5 py-1 text-sm font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <div className="rounded-lg bg-zinc-100 px-3.5 py-1 text-sm font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                   النطق: {currentCard.ipa}
                 </div>
                 <button
@@ -680,7 +680,7 @@ export function StudySection({
                     e.stopPropagation();
                     playSingle("fc-word", currentCard.en);
                   }}
-                  className="mt-1 inline-flex items-center gap-2 rounded-xl bg-indigo-500/10 px-4 py-2 text-xs font-bold text-indigo-600 transition hover:bg-indigo-600 hover:text-white dark:text-indigo-300 cursor-pointer"
+                  className="mt-1 inline-flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-600 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300 cursor-pointer"
                 >
                   <Volume2 className="h-4 w-4" />
                   <span>استمع للنطق</span>
@@ -689,23 +689,23 @@ export function StudySection({
 
               {/* Back Face */}
               <div className="backface-hidden rotate-y-180 pro-card absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-3xl p-8 text-center">
-                <span className="rounded-full bg-indigo-500/10 px-3 py-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-300">
+                <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-300">
                   المعنى بالعربية
                 </span>
-                <div className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 sm:text-3xl">
+                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 sm:text-3xl">
                   {currentCard.ar}
                 </div>
-                <div className="w-full rounded-2xl border border-slate-200/80 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70">
-                  <div className="mb-1 text-[11px] font-bold text-slate-400">
+                <div className="w-full rounded-2xl border border-zinc-200/80 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/70">
+                  <div className="mb-1 text-[11px] font-bold text-zinc-400">
                     مثال في جملة:
                   </div>
                   <div
                     dir="ltr"
-                    className="text-base font-semibold text-slate-800 dark:text-slate-100"
+                    className="text-base font-semibold text-zinc-800 dark:text-zinc-100"
                   >
                     {currentCard.example}
                   </div>
-                  <div className="mt-1.5 border-t border-dashed border-slate-200 pt-1.5 text-sm font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                  <div className="mt-1.5 border-t border-dashed border-zinc-200 pt-1.5 text-sm font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
                     {currentCard.exampleAr}
                   </div>
                 </div>
@@ -715,7 +715,7 @@ export function StudySection({
                     e.stopPropagation();
                     playSingle("fc-ex", currentCard.example);
                   }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-500/10 px-4 py-2 text-xs font-bold text-indigo-600 transition hover:bg-indigo-600 hover:text-white dark:text-indigo-300 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/10 px-4 py-2 text-xs font-bold text-emerald-600 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300 cursor-pointer"
                 >
                   <Volume2 className="h-4 w-4" />
                   <span>استمع للمثال</span>
@@ -731,7 +731,7 @@ export function StudySection({
                 setFcIndex((i) => (i - 1 + topic.words.length) % topic.words.length);
                 setFcFlipped(false);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#0d1324] dark:text-slate-200 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200 cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
               <span>السابق</span>
@@ -756,7 +756,7 @@ export function StudySection({
                 setFcIndex((i) => (i + 1) % topic.words.length);
                 setFcFlipped(false);
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 cursor-pointer"
             >
               <span>التالي</span>
               <ChevronLeft className="h-4 w-4" />
