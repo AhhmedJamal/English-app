@@ -43,7 +43,10 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${cairo.variable} ${jakarta.variable}`}
     >
-      <body className="min-h-screen antialiased transition-colors duration-200">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen antialiased transition-colors duration-200"
+      >
         {children}
       </body>
     </html>
